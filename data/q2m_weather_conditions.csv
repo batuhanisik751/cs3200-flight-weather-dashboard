@@ -1,0 +1,8 @@
+condition_category,total_flights,cancellation_rate_pct,avg_taxi_out_min,avg_dep_delay_min,avg_weather_delay_min,avg_nas_delay_min,avg_total_breakdown_delay_min
+Freezing Rain,143,76.92,75.0,54.8,26.05,12.32,43.95
+Snow,1414,23.48,47.5,31.1,6.56,16.61,39.06
+Thunderstorm,14,0.00,35.8,17.2,4.43,7.50,20.79
+Fog,1297,3.70,22.8,15.1,2.85,3.94,19.40
+Cloudy,12166,3.44,20.0,17.1,0.93,3.66,16.59
+Rain,1823,2.63,22.2,21.9,0.82,3.97,23.49
+Clear,17192,3.54,19.2,15.0,0.63,3.28,15.44

@@ -1,0 +1,52 @@
+iata_code,airport_name,runway_designator,length_ft,surface_type,observed_wind_hours,avg_wind_knots,peak_wind_or_gust_knots,avg_crosswind_knots,max_crosswind_knots,hours_crosswind_ge_15kt
+DEN,Denver International Airport,07/25,12000,CONC-G,1107,8.30,46.92,5.35,33.89,38
+DEN,Denver International Airport,08/26,12000,CONC-G,1107,8.30,46.92,5.65,33.38,38
+ORD,Chicago O'Hare International Airport,10R/28L,7500,CONC-E,1311,10.07,47.79,6.19,28.68,56
+ORD,Chicago O'Hare International Airport,10L/28R,13000,ASPH-CONC-G,1311,10.07,47.79,6.19,28.68,56
+ORD,Chicago O'Hare International Airport,10C/28C,10800,CONC-E,1311,10.07,47.79,6.19,28.68,56
+JFK,John F Kennedy International Airport,04R/22L,8400,ASPH-E,1053,11.41,41.71,8.07,28.24,116
+JFK,John F Kennedy International Airport,04L/22R,12079,CONC-E,1053,11.41,41.71,8.07,28.24,116
+ORD,Chicago O'Hare International Airport,09R/27L,11260,ASPH-CONC-E,1311,10.07,47.79,6.14,28.24,52
+ORD,Chicago O'Hare International Airport,09L/27R,7500,CONC-G,1311,10.07,47.79,6.14,28.24,52
+ORD,Chicago O'Hare International Airport,09C/27C,11245,CONC-E,1311,10.07,47.79,6.14,28.24,52
+BOS,General Edward Lawrence Logan International Airport,15L/33R,2557,ASPH-G,1147,10.09,42.58,7.07,27.39,65
+BOS,General Edward Lawrence Logan International Airport,15R/33L,10083,ASPH-E,1147,10.09,42.58,7.07,27.39,65
+SFO,San Francisco International Airport,10R/28L,11381,ASPH-G,1037,4.74,39.97,3.1,27.39,14
+SFO,San Francisco International Airport,10L/28R,11870,ASPH-G,1037,4.74,39.97,3.1,27.39,14
+BOS,General Edward Lawrence Logan International Airport,14/32,5000,ASPH-G,1147,10.09,42.58,6.67,26.53,44
+ATL,Hartsfield-Jackson Atlanta International Airport,08R/26L,9999,CONC-G,1152,7.89,54.75,5.16,26.13,50
+ATL,Hartsfield-Jackson Atlanta International Airport,08L/26R,9000,CONC-G,1152,7.89,54.75,5.16,26.13,50
+DFW,Dallas/Fort Worth International Airport,13L/31R,9000,CONC-G,1070,9.27,38.23,6.14,25.67,32
+DFW,Dallas/Fort Worth International Airport,13R/31L,9300,CONC-G,1070,9.27,38.23,6.14,25.67,32
+ATL,Hartsfield-Jackson Atlanta International Airport,09L/27R,12390,CONC-G,1152,7.89,54.75,4.7,24.08,41
+ATL,Hartsfield-Jackson Atlanta International Airport,09R/27L,9000,CONC-F,1152,7.89,54.75,4.7,24.08,41
+DEN,Denver International Airport,17L/35R,12000,CONC-G,1107,8.30,46.92,5.35,23.96,16
+DEN,Denver International Airport,17R/35L,12000,CONC-G,1107,8.30,46.92,5.35,23.96,16
+DEN,Denver International Airport,16L/34R,12000,CONC-G,1107,8.30,46.92,5.67,22.86,23
+DEN,Denver International Airport,16R/34L,16000,CONC-G,1107,8.30,46.92,5.67,22.86,23
+ORD,Chicago O'Hare International Airport,04L/22R,7500,ASPH-G,1311,10.07,47.79,6.54,21.82,60
+ORD,Chicago O'Hare International Airport,04R/22L,8075,ASPH-G,1311,10.07,47.79,6.54,21.82,60
+ATL,Hartsfield-Jackson Atlanta International Airport,10/28,9000,CONC-G,1152,7.89,54.75,4.21,21.3,30
+BOS,General Edward Lawrence Logan International Airport,04R/22L,10006,ASPH-G,1147,10.09,42.58,6.77,20.54,54
+BOS,General Edward Lawrence Logan International Airport,04L/22R,7864,ASPH-G,1147,10.09,42.58,6.77,20.54,54
+JFK,John F Kennedy International Airport,13L/31R,10000,CONC-E,1053,11.41,41.71,6.38,19.69,51
+JFK,John F Kennedy International Airport,13R/31L,14511,CONC-E,1053,11.41,41.71,6.38,19.69,51
+BOS,General Edward Lawrence Logan International Airport,09/27,7001,ASPH-G,1147,10.09,42.58,5.09,19.6,19
+LAX,Los Angeles International Airport,06L/24R,8926,ASPH-CONC-G,1092,4.70,33.02,2.16,19.6,2
+LAX,Los Angeles International Airport,06R/24L,10885,CONC-G,1092,4.70,33.02,2.16,19.6,2
+SFO,San Francisco International Airport,01R/19L,8650,ASPH-G,1037,4.74,39.97,2.87,18.83,11
+SFO,San Francisco International Airport,01L/19R,7650,ASPH-G,1037,4.74,39.97,2.87,18.83,11
+DFW,Dallas/Fort Worth International Airport,17L/35R,8500,CONC-G,1070,9.27,38.23,3.48,18.64,2
+DFW,Dallas/Fort Worth International Airport,17C/35C,13400,ASPH-E,1070,9.27,38.23,3.48,18.64,2
+DFW,Dallas/Fort Worth International Airport,17R/35L,13400,ASPH-E,1070,9.27,38.23,3.48,18.64,2
+LAX,Los Angeles International Airport,07L/25R,12923,CONC-G,1092,4.70,33.02,1.88,18.07,2
+LAX,Los Angeles International Airport,07R/25L,11095,ASPH-CONC-G,1092,4.70,33.02,1.88,18.07,2
+DFW,Dallas/Fort Worth International Airport,18R/36L,13400,ASPH-G,1070,9.27,38.23,3.64,15.64,1
+DFW,Dallas/Fort Worth International Airport,18L/36R,13401,CONC-G,1070,9.27,38.23,3.64,15.64,1
+MIA,Miami International Airport,08R/26L,10506,ASPH-G,1078,5.70,33.89,3.4,13.69,0
+MIA,Miami International Airport,08L/26R,8600,ASPH-G,1078,5.70,33.89,3.4,13.69,0
+MIA,Miami International Airport,09/27,13016,ASPH-G,1078,5.70,33.89,3.2,13.06,0
+MIA,Miami International Airport,12/30,9360,ASPH-G,1078,5.70,33.89,2.99,13.06,0
+SEA,Seattle-Tacoma International Airport,16C/34C,9426,CONC-E,1207,5.66,31.28,2.8,12.04,0
+SEA,Seattle-Tacoma International Airport,16L/34R,11901,CONC-E,1207,5.66,31.28,2.8,12.04,0
+SEA,Seattle-Tacoma International Airport,16R/34L,8500,CONC-E,1207,5.66,31.28,2.8,12.04,0

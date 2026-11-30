@@ -1,0 +1,13 @@
+carrier_code,carrier_name,primary_hub_iata,total_flights,cancellation_rate_pct,avg_dep_delay_min,avg_carrier_delay_min,avg_weather_delay_min,avg_nas_delay_min,avg_late_aircraft_delay_min,avg_security_delay_min,avg_total_breakdown_delay_min
+AA,American Airlines Inc.,Multi/Unassigned,9177,8.00,21.7,8.84,2.62,3.82,8.59,0.01,23.89
+F9,Frontier Airlines Inc.,Multi/Unassigned,1714,2.92,18.9,9.57,0.17,4.47,9.27,0.00,23.47
+OH,PSA Airlines Inc.,Multi/Unassigned,12,16.67,18.7,0.00,0.25,6.83,13.50,0.00,20.58
+NK,Spirit Air Lines,Multi/Unassigned,468,9.83,21.9,8.05,0.02,5.51,6.20,0.00,19.77
+MQ,Envoy Air,Multi/Unassigned,371,2.70,17.2,3.43,3.22,6.15,6.64,0.00,19.45
+B6,JetBlue Airways,Multi/Unassigned,2422,5.99,16.9,4.83,0.81,5.98,6.82,0.01,18.45
+YX,Republic Airline,Multi/Unassigned,974,8.83,13.4,5.27,0.97,4.33,4.59,0.00,15.16
+DL,Delta Air Lines Inc.,Multi/Unassigned,7773,4.26,15.0,7.07,0.52,3.35,3.73,0.04,14.71
+UA,United Air Lines Inc.,Multi/Unassigned,6489,1.37,14.2,3.54,0.70,4.93,5.16,0.00,14.34
+OO,SkyWest Airlines Inc.,Multi/Unassigned,1136,1.23,12.3,5.88,1.62,2.89,2.01,0.00,12.40
+AS,Alaska Airlines Inc.,Multi/Unassigned,2233,1.97,14.1,3.90,0.42,3.35,4.40,0.01,12.07
+WN,Southwest Airlines Co.,Multi/Unassigned,1280,1.09,12.7,3.03,0.36,2.73,4.02,0.00,10.14
