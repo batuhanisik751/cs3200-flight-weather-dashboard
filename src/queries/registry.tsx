@@ -138,7 +138,7 @@ const q1Modified: Variant = {
         }))}
     />
   ),
-  takeaway: null,
+  takeaway: "Flights out of Miami and Dallas/Fort Worth fill most of the worst routes: MIA → SFO averaged 29 min late, against 17 min on the typical interstate hub route.",
   demoTakeaway: "A handful of long interstate routes carry most of the delay between hubs.",
   traveler: "Check how your route compares before picking a flight.",
   industry: "Flags routes where taxi-out time and delays point to congestion.",
@@ -221,7 +221,7 @@ const q2Modified: Variant = {
         }))}
     />
   ),
-  takeaway: null,
+  takeaway: "Freezing rain cancelled 77% of departures and snow 23%, against about 3.5% in clear or cloudy weather. Rain and fog barely changed the cancellation rate.",
   demoTakeaway: "Freezing rain and snow cancel far more flights than any other weather.",
   traveler: "Freezing rain in the forecast is the strongest sign your flight may not go.",
   industry: "Quantifies the delay and cancellation cost of each type of weather.",
@@ -325,7 +325,7 @@ const q3Modified: Variant = {
         }))}
     />
   ),
-  takeaway: null,
+  takeaway: "With under 15 min between the plane landing and its next scheduled departure, the typical airline and hub saw that flight leave 107 min late, against 5 min with 45+ min to spare.",
   demoTakeaway: "Tight turnarounds turn a late arrival into a late departure.",
   traveler: "A plane that lands late with a short turnaround will likely leave late too.",
   industry: "Shows where longer turnaround buffers would cut knock-on delay.",
@@ -403,7 +403,7 @@ const q4Bands: Variant = {
   },
   Chart: ({ rows }) => <Q4BandsChart rows={rows} />,
   caption: () => "Crosswind = wind speed × |sin(wind direction − runway heading)|. Bars show the share of January observations in each band.",
-  takeaway: null,
+  takeaway: "JFK’s 04/22 runways had a 15+ knot crosswind in 11% of January observations, nearly twice any other hub’s windiest runway. Miami’s and Seattle’s runways never did.",
   demoTakeaway: "Runways that sit across the prevailing wind spend far more time above the 15-knot mark.",
   traveler: "Windy days at these airports mean bumpier landings and more runway changes.",
   industry: "Shows which runways lose capacity first when crosswinds pick up.",
@@ -544,7 +544,7 @@ const q5Modified: Variant = {
         }))}
     />
   ),
-  takeaway: null,
+  takeaway: "Weather caused only about 7% of delay minutes. The airlines’ own problems and late-arriving planes caused about 70%, and American lost the most time per flight.",
   demoTakeaway: "Most delay minutes come from the airlines themselves and late-arriving aircraft, not weather.",
   traveler: "Shows which airlines lose the most time per flight, and why.",
   industry: "Separates delays airlines control from ones they don’t.",
@@ -598,7 +598,7 @@ const q6AllPairs: Variant = {
     );
   },
   link: { text: "Try any city pair in Check my flight  ↓", href: "#check" },
-  takeaway: null,
+  takeaway: "For 14 of the 90 city pairs, a one-stop routing beat every nonstop on delays and cancellations. For the rest, a nonstop ranked first or tied for first.",
   demoTakeaway: "Nonstops usually win, but a one-stop through ATL beats some nonstops on cancellations.",
   traveler: "Compare nonstop and one-stop options before you book.",
   industry: "Shows which connections customers would avoid if they could see the record.",

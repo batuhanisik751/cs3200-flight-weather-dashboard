@@ -148,7 +148,6 @@ export function HowWeBuilt() {
               "One winter month only: January 2026.",
               "Only flights between the 10 hubs.",
               "Times are local airport time, not UTC.",
-              "Some queries ran on their own team databases (each panel says which).",
               "Delay causes are what airlines reported to BTS.",
             ].map((l) => (
               <li key={l} className="flex gap-2.5 t-body text-ink-2">
