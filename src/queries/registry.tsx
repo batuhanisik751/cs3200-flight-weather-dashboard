@@ -39,13 +39,13 @@ export interface Variant {
   link?: { text: string; href: string };
 }
 
-/** Which version each slot shows. Daniel is confirming the final set with the team. */
+/** Which version each slot shows. The team chose Ray's Modified Queries (Nov 30). */
 export const ACTIVE: Record<SlotId, string> = {
-  q1: "q1-tab1",
-  q2: "q2-tab1",
-  q3: "q3-tab1",
+  q1: "q1-modified",
+  q2: "q2-modified",
+  q3: "q3-modified",
   q4: "q4-bands",
-  q5: "q5-tab1",
+  q5: "q5-modified",
   q6: "q6-allpairs",
 };
 

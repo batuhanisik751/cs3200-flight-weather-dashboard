@@ -261,7 +261,7 @@ export type DatasetResult =
  * Set to true once the team confirms create_tables.sql (the 9-table
  * cs3200_aviation schema) is final. Drives the "Schema diagram" status.
  */
-export const SCHEMA_CONFIRMED = false;
+export const SCHEMA_CONFIRMED = true;
 
 /** The 10 hub airports, used when lookup_airports.csv isn't connected yet. */
 export const HUBS: { iata: string; city: string }[] = [
