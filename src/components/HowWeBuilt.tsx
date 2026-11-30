@@ -58,7 +58,7 @@ const TEAM: [string, string][] = [
   ["Ben Cohen", "Q2 · airports and adverse weather"],
   ["Cevdet Batuhan Isik", "Q3 · dashboard"],
   ["Conner Gelinas", "Q1 · knock-on delays"],
-  ["Daniel Wong", "role to confirm"],
+  ["Daniel Wong", "dashboard"],
   ["Ray Zheng", "shared database · Q4 crosswinds · modified queries"],
 ];
 
