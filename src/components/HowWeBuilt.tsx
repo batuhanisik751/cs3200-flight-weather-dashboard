@@ -56,7 +56,7 @@ const TEAM: [string, string][] = [
   ["Andrew Fang", "Q5 · airline resilience"],
   ["Ashley Lopez", "Q3 · plane rotations"],
   ["Ben Cohen", "Q2 · airports and adverse weather"],
-  ["Cevdet Isik", "Q3 · dashboard"],
+  ["Cevdet Batuhan Isik", "Q3 · dashboard"],
   ["Conner Gelinas", "Q1 · knock-on delays"],
   ["Daniel Wong", "role to confirm"],
   ["Ray Zheng", "shared database · Q4 crosswinds · modified queries"],
@@ -166,7 +166,7 @@ export function HowWeBuilt() {
           <ul className="flex flex-col gap-2">
             {TEAM.map(([n, r]) => (
               <li key={n} className="flex gap-3 max-sm:flex-col max-sm:gap-0">
-                <span className="w-[150px] shrink-0 t-strong text-ink">{n}</span>
+                <span className="w-[170px] shrink-0 t-strong text-ink">{n}</span>
                 <span className="t-small leading-[22px] text-ink-2">{r}</span>
               </li>
             ))}

@@ -203,4 +203,4 @@ Tech: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, IBM Plex Sa
 
 ## Team
 
-Andrew Fang · Ashley Lopez · Ben Cohen · Cevdet Isik · Conner Gelinas · Daniel Wong · Ray Zheng
+Andrew Fang · Ashley Lopez · Ben Cohen · Cevdet Batuhan Isik · Conner Gelinas · Daniel Wong · Ray Zheng
