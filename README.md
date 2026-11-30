@@ -3,7 +3,7 @@
 The website for our CS 3200 (Databases) team project, **"Historical Analysis of Weather Impacts on Flight Operations."** It shows how January 2026 weather disrupted flights between ten U.S. hub airports (BOS, JFK, ORD, ATL, DFW, DEN, MIA, LAX, SFO, SEA), using the team's SQL queries.
 
 - **Due:** Mon Dec 7, 2026 · **Project Fair:** Dec 8 and Dec 11
-- **Live site:** _added after the first Vercel deploy_ · sample-data preview: add `?demo=1` to the URL
+- **Live site:** https://cs3200-flight-weather-dashboard.vercel.app · sample-data preview: https://cs3200-flight-weather-dashboard.vercel.app/?demo=1
 - **Design (Figma):** https://www.figma.com/design/9VRuaBbvMpYCBGhqTZaXed · screenshots in [docs/design/](docs/design/)
 - **Data contract** (exact CSV file names and columns): [docs/data-contract.md](docs/data-contract.md)
 
