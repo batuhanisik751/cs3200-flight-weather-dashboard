@@ -1,26 +1,193 @@
 @import "tailwindcss";
 
+/* Design tokens: same names and values as the Figma "Dashboard" variable collection. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  color-scheme: light;
+  --page: #f9f9f7;
+  --card: #fcfcfb;
+  --sunken: #f0efec;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #898781;
+  --inverse: #ffffff;
+  --grid: #e1e0d9;
+  --axis: #c3c2b7;
+  --border: #e4e3dd;
+  --s1: #2a78d6;
+  --s2: #eb6834;
+  --s3: #1baf7a;
+  --s4: #eda100;
+  --s5: #e87ba4;
+  --gray: #a8a79f;
+  --seq1: #86b6ef;
+  --seq2: #3987e5;
+  --seq3: #1c5cab;
+  --seq4: #0d366b;
+  --good: #0ca30c;
+  --warning: #fab219;
+  --critical: #d03b3b;
+  --banner: #fff6dc;
+  --banner-ink: #5c4300;
+  --wash: #e8f1fc;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --card: #1a1a19;
+    --sunken: #262624;
+    --ink: #f0efec;
+    --ink-2: #c3c2b7;
+    --muted: #898781;
+    --inverse: #0b0b0b;
+    --grid: #2c2c2a;
+    --axis: #383835;
+    --border: #2e2e2b;
+    --s1: #3987e5;
+    --s2: #d95926;
+    --s3: #199e70;
+    --s4: #c98500;
+    --s5: #d55181;
+    --gray: #6b6a64;
+    --seq1: #86b6ef;
+    --seq2: #3987e5;
+    --seq3: #256abf;
+    --seq4: #184f95;
+    --banner: #2b2410;
+    --banner-ink: #f3d48a;
+    --wash: #16263a;
   }
 }
 
+@theme inline {
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-inverse: var(--inverse);
+  --color-grid: var(--grid);
+  --color-axis: var(--axis);
+  --color-border: var(--border);
+  --color-s1: var(--s1);
+  --color-s2: var(--s2);
+  --color-s3: var(--s3);
+  --color-s4: var(--s4);
+  --color-good: var(--good);
+  --color-warning: var(--warning);
+  --color-critical: var(--critical);
+  --color-banner: var(--banner);
+  --color-banner-ink: var(--banner-ink);
+  --color-wash: var(--wash);
+  --font-sans: var(--font-plex-sans);
+  --font-mono: var(--font-plex-mono);
+}
+
+/* Type styles: same names as the Figma text styles. */
+@utility t-h1 {
+  font-family: var(--font-plex-sans);
+  font-weight: 600;
+  font-size: 44px;
+  line-height: 52px;
+  letter-spacing: -0.01em;
+}
+@utility t-h2 {
+  font-family: var(--font-plex-sans);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 36px;
+  letter-spacing: -0.005em;
+}
+@utility t-h3 {
+  font-family: var(--font-plex-sans);
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 26px;
+}
+@utility t-lead {
+  font-family: var(--font-plex-sans);
+  font-size: 18px;
+  line-height: 28px;
+}
+@utility t-body {
+  font-family: var(--font-plex-sans);
+  font-size: 15px;
+  line-height: 22px;
+}
+@utility t-strong {
+  font-family: var(--font-plex-sans);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 22px;
+}
+@utility t-small {
+  font-family: var(--font-plex-sans);
+  font-size: 13px;
+  line-height: 18px;
+}
+@utility t-caps {
+  font-family: var(--font-plex-mono);
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+@utility t-hero {
+  font-family: var(--font-plex-mono);
+  font-weight: 600;
+  font-size: 34px;
+  line-height: 40px;
+  letter-spacing: -0.01em;
+}
+@utility t-tile {
+  font-family: var(--font-plex-mono);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 34px;
+  letter-spacing: -0.005em;
+}
+@utility t-mono {
+  font-family: var(--font-plex-mono);
+  font-size: 12px;
+  line-height: 16px;
+}
+@utility t-code {
+  font-family: var(--font-plex-mono);
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+@utility card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-plex-sans), system-ui, sans-serif;
+}
+
+svg text {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+@media (max-width: 640px) {
+  .t-h1 {
+    font-size: 30px;
+    line-height: 36px;
+  }
+  .t-h2 {
+    font-size: 24px;
+    line-height: 30px;
+  }
 }

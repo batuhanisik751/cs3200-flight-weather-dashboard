@@ -12,7 +12,8 @@ const ROOT = process.cwd();
 
 async function readText(rel: string): Promise<string | null> {
   try {
-    return await readFile(path.join(ROOT, rel), "utf8");
+    // data/ and sql/ are listed in outputFileTracingIncludes (next.config.ts), so skip whole-project tracing here.
+    return await readFile(path.join(/*turbopackIgnore: true*/ ROOT, rel), "utf8");
   } catch {
     return null;
   }
