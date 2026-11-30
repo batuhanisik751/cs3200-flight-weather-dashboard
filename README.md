@@ -4,10 +4,11 @@ The website for our CS 3200 (Databases) team project, **"Historical Analysis of 
 
 - **Due:** Mon Dec 7, 2026 · **Project Fair:** Dec 8 and Dec 11
 - **Live site:** https://cs3200-flight-weather-dashboard.vercel.app · sample-data preview: https://cs3200-flight-weather-dashboard.vercel.app/?demo=1
-- **Design (Figma):** https://www.figma.com/design/9VRuaBbvMpYCBGhqTZaXed · screenshots in [docs/design/](docs/design/)
+- **Design (Figma):** https://www.figma.com/design/9VRuaBbvMpYCBGhqTZaXed · design screenshots in [docs/design/](docs/design/)
+- **Live site screenshots:** [docs/screenshots/](docs/screenshots/) (desktop and phone with sample data, plus the site as it is today)
 - **Data contract** (exact CSV file names and columns): [docs/data-contract.md](docs/data-contract.md)
 
-![Desktop design](docs/design/figma-desktop.png)
+![The live site with sample data](docs/screenshots/site-desktop-sample-data.png)
 
 ---
 
