@@ -60,7 +60,7 @@ const TEAM: [string, string][] = [
   ["Cevdet Batuhan Isik", "Plane rotation query (the comparison with normal mornings), and designed and built this dashboard"],
   ["Conner Gelinas", "Knock-on delays query: how late planes spread delays from state to state"],
   ["Daniel Wong", "Dashboard: loaded the database, connected the results and wrote the takeaways"],
-  ["Ray Zheng", "Shared database and crosswind query, and rewrote the team’s queries for the shared database (the versions shown in the panels)"],
+  ["Ray Zheng", "Shared database and crosswind query, and connected the team’s queries to the database"],
 ];
 
 export function HowWeBuilt() {
