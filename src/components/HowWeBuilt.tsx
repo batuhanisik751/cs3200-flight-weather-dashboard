@@ -158,10 +158,7 @@ export function HowWeBuilt() {
           </ul>
         </div>
         <div className="card flex flex-col gap-3 p-[22px]">
-          <div className="flex items-center gap-2.5">
-            <h3 className="flex-1 t-h3 text-ink">The team</h3>
-            <Badge state="missing">Roles: draft, to confirm</Badge>
-          </div>
+          <h3 className="t-h3 text-ink">The team</h3>
           <ul className="flex flex-col gap-2">
             {TEAM.map(([n, r]) => (
               <li key={n} className="flex gap-3 max-sm:flex-col max-sm:gap-0">

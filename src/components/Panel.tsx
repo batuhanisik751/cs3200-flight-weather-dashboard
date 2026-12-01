@@ -4,7 +4,7 @@ import type { DatasetResult, Row } from "@/lib/contract";
 import { DATASETS } from "@/lib/contract";
 import { applyFilters, describeSupport, filterScope, unsupportedFilters, type Filters } from "@/lib/filters";
 import type { Ctx, Variant } from "@/queries/registry";
-import { Badge, Chip, Legend, type BadgeState } from "./ui";
+import { Badge, Legend, type BadgeState } from "./ui";
 
 export function badgeFor(result: DatasetResult, demo: boolean): BadgeState {
   if (demo) return "sample";
@@ -77,16 +77,12 @@ export function Panel({
   const takeaway = demo ? v.demoTakeaway : v.takeaway;
   return (
     <article className="card flex min-w-0 flex-col gap-4 p-6 max-sm:p-4" aria-labelledby={`${v.slot}-title`}>
-      <div className="flex items-center gap-2.5">
-        <Chip inverse>{v.slot.toUpperCase()}</Chip>
-        <span className="min-w-0 flex-1 truncate t-small text-ink-2">
-          {v.owner} · {v.version}
-        </span>
+      <div className="flex items-start gap-3">
+        <h3 id={`${v.slot}-title`} className="min-w-0 flex-1 t-h3 text-ink">
+          {v.title}
+        </h3>
         <Badge state={badgeFor(result, demo)} />
       </div>
-      <h3 id={`${v.slot}-title`} className="t-h3 text-ink">
-        {v.title}
-      </h3>
       {headline ? (
         <div className="flex items-center gap-3.5 max-sm:flex-col max-sm:items-start max-sm:gap-0.5">
           <span className="shrink-0 t-hero text-ink">{headline.value}</span>
