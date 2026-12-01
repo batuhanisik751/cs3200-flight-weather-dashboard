@@ -52,14 +52,15 @@ const EDGES = [
   "M1025,74 V262 H640 V300",
 ];
 
+// What each person did, in words (the panels no longer carry Q-numbers).
 const TEAM: [string, string][] = [
-  ["Andrew Fang", "Q5 · airline resilience"],
-  ["Ashley Lopez", "Q3 · plane rotations"],
-  ["Ben Cohen", "Q2 · airports and adverse weather"],
-  ["Cevdet Batuhan Isik", "Q3 · dashboard"],
-  ["Conner Gelinas", "Q1 · knock-on delays"],
-  ["Daniel Wong", "dashboard"],
-  ["Ray Zheng", "shared database · Q4 crosswinds · modified queries"],
+  ["Andrew Fang", "Airline resilience query: which airlines keep arrival delays steadiest on weather days"],
+  ["Ashley Lopez", "Plane rotation query: how a weather-delayed first flight affects the plane’s later flights"],
+  ["Ben Cohen", "Adverse-weather airports query, and the best-route query behind “Check my flight”"],
+  ["Cevdet Batuhan Isik", "Plane rotation query (the comparison with normal mornings), and designed and built this dashboard"],
+  ["Conner Gelinas", "Knock-on delays query: how late planes spread delays from state to state"],
+  ["Daniel Wong", "Dashboard: loaded the database, connected the results and wrote the takeaways"],
+  ["Ray Zheng", "Shared database and crosswind query, and rewrote the team’s queries for the shared database (the versions shown in the panels)"],
 ];
 
 export function HowWeBuilt() {
