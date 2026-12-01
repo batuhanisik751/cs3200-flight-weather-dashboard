@@ -4,7 +4,8 @@ import type { DatasetResult } from "@/lib/contract";
 import { DATASETS } from "@/lib/contract";
 import { num } from "@/lib/filters";
 import { fmtDuration } from "@/lib/format";
-import { routeOptions, type Ctx } from "@/queries/registry";
+import { firstPlace, routeOptions, tiedOnScore } from "@/lib/route-options";
+import type { Ctx } from "@/queries/registry";
 import { EmptyState, ErrorState, badgeFor } from "./Panel";
 import { Badge, Select } from "./ui";
 
@@ -28,6 +29,13 @@ export function CheckMyFlight({
   const airlines = useMemo(() => [...new Set(rows.map((r) => String(r.carrier_code)))].sort((a, b) => ctx.airlineName(a).localeCompare(ctx.airlineName(b))), [rows, ctx]);
   const options = routeOptions(rows, query.from, query.to, query.airline);
   const best = options[0];
+  const place = firstPlace(options);
+  const rankNote =
+    place === "clear"
+      ? `ranked #1 of ${options.length}`
+      : place === "on-time"
+        ? `tied #1 of ${options.length} on score · best on-time rate`
+        : `tied #1 of ${options.length} (${tiedOnScore(options)} options)`;
   const label = (iata: string) => {
     const a = airports.find((x) => x.iata === iata);
     return a ? `${a.city} (${iata})` : iata;
@@ -105,7 +113,7 @@ export function CheckMyFlight({
         <div className="flex gap-5 max-lg:flex-col">
           <div className="card flex w-[380px] shrink-0 flex-col gap-2.5 p-[22px] max-lg:w-full">
             <span className="t-caps text-s1">
-              Best bet · ranked #1 of {options.length}
+              Best bet · {rankNote}
             </span>
             <span className="t-h2 text-ink">
               {ctx.airlineName(String(best.carrier_code))} {String(best.route_type).toLowerCase()}
@@ -158,7 +166,7 @@ export function CheckMyFlight({
       <div className="flex flex-wrap items-center gap-3">
         <Badge state={badgeFor(result, demo)} />
         <p className="min-w-0 flex-1 t-small text-ink-2">
-          Historical January 2026 data for flights between the 10 hubs, not a live prediction. Layover time isn’t counted. Score = delay rank + cancellation rank; lower is better.
+          Historical January 2026 data for flights between the 10 hubs, not a live prediction. Layover time isn’t counted. Score = delay rank + cancellation rank; lower is better. Ties go to the higher on-time rate.
         </p>
       </div>
     </section>

@@ -4,9 +4,10 @@
 // change one line in ACTIVE. Copy (titles, blurbs, takeaways) lives here too.
 import { useMemo, useState, type ReactNode } from "react";
 import type { DatasetKey, Row } from "@/lib/contract";
-import type { FilterColumns } from "@/lib/filters";
+import type { FilterColumns, FilterScope } from "@/lib/filters";
 import { num } from "@/lib/filters";
 import { fmtPct, ordinal } from "@/lib/format";
+import { firstPlaceLabel, routeOptions } from "@/lib/route-options";
 import { DumbbellChart, HBarChart, LineChart, RouteList, StackedHBar } from "@/components/charts";
 import { InlineSelect } from "@/components/ui";
 
@@ -25,7 +26,8 @@ export interface Variant {
   title: string;
   dataset: DatasetKey;
   filters: FilterColumns;
-  headline: (rows: Row[], ctx: Ctx) => { value: string; label: string } | null;
+  /** scope = the filters applied to rows, so a label never claims "the most of any" over a filtered subset. */
+  headline: (rows: Row[], ctx: Ctx, scope: FilterScope) => { value: string; label: string } | null;
   Chart: (props: { rows: Row[]; ctx: Ctx }) => ReactNode;
   legend?: { label: string; color: string; shape?: "dot" | "square" }[];
   caption?: (rows: Row[]) => string;
@@ -119,10 +121,11 @@ const q1Modified: Variant = {
   title: "Which interstate hub routes have the worst delays, taxi-out times and cancellations?",
   dataset: "q1m_hub_routes",
   filters: { airport: ["origin_iata", "dest_iata"] },
-  headline: (rows) => {
+  headline: (rows, _ctx, scope) => {
     const top = maxBy(rows, "avg_dep_delay_min");
     if (!top) return null;
-    return { value: `${r1(top.avg_dep_delay_min)} min`, label: `average departure delay on ${s(top.origin_iata)} → ${s(top.dest_iata)}, the worst interstate hub route` };
+    const among = scope.airport ? `the worst interstate hub route to or from ${scope.airport}` : "the worst interstate hub route";
+    return { value: `${r1(top.avg_dep_delay_min)} min`, label: `average departure delay on ${s(top.origin_iata)} → ${s(top.dest_iata)}, ${among}` };
   },
   Chart: ({ rows }) => (
     <HBarChart
@@ -489,12 +492,14 @@ const q5Tab1: Variant = {
   title: "On weather days, which airlines keep their arrival delays the most consistent?",
   dataset: "q5_carrier_resilience",
   filters: { airline: "carrier" },
-  headline: (rows, ctx) => {
+  headline: (rows, ctx, scope) => {
     const best = minBy(rows, "delay_volatility_score");
     if (!best) return null;
     return {
       value: ctx.airlineName(s(best.carrier)),
-      label: `steadiest arrival times on weather days: the lowest delay volatility of any airline in any state (${r1(best.delay_volatility_score)} min in ${stateName(best.region)})`,
+      label: scope.airline
+        ? `steadiest arrival times on weather days in ${stateName(best.region)}, its steadiest state (${r1(best.delay_volatility_score)} min delay volatility)`
+        : `steadiest arrival times on weather days: the lowest delay volatility of any airline in any state (${r1(best.delay_volatility_score)} min in ${stateName(best.region)})`,
     };
   },
   Chart: ({ rows, ctx }) => <Q5Chart rows={rows} ctx={ctx} />,
@@ -523,10 +528,11 @@ const q5Modified: Variant = {
   dataset: "q5m_airline_delay_causes",
   filters: { airline: "carrier_code" },
   legend: CAUSES.map((c) => ({ label: c.label, color: c.color })),
-  headline: (rows, ctx) => {
+  headline: (rows, ctx, scope) => {
     const top = maxBy(rows, "avg_total_breakdown_delay_min");
     if (!top) return null;
-    return { value: `${r1(top.avg_total_breakdown_delay_min)} min`, label: `average cause-coded delay per flight for ${ctx.airlineName(s(top.carrier_code))}, the most of any airline` };
+    const label = `average cause-coded delay per flight for ${ctx.airlineName(s(top.carrier_code))}`;
+    return { value: `${r1(top.avg_total_breakdown_delay_min)} min`, label: scope.airline ? label : `${label}, the most of any airline` };
   },
   Chart: ({ rows, ctx }) => (
     <StackedHBar
@@ -552,10 +558,7 @@ const q5Modified: Variant = {
 };
 
 // ---------------- Q6 ----------------
-
-export function routeOptions(rows: Row[], origin: string, dest: string, airline = ""): Row[] {
-  return rows.filter((r) => r.origin_iata === origin && r.dest_iata === dest && (!airline || r.carrier_code === airline));
-}
+// routeOptions (src/lib/route-options.ts) lists a pair's options best first.
 
 function featuredPair(rows: Row[]): [string, string] | null {
   if (routeOptions(rows, "BOS", "MIA").length) return ["BOS", "MIA"];
@@ -571,13 +574,17 @@ const q6AllPairs: Variant = {
   title: "What’s the best way to fly between two cities, based on January’s record?",
   dataset: "q6_routes_all_pairs",
   filters: { airline: "carrier_code", airport: ["origin_iata", "dest_iata"] },
-  headline: (rows, ctx) => {
+  headline: (rows, ctx, scope) => {
     const pair = featuredPair(rows);
     if (!pair) return null;
-    const best = routeOptions(rows, ...pair)[0];
+    const options = routeOptions(rows, ...pair);
+    const best = options[0];
     return {
       value: `${pair[0]} → ${pair[1]}`,
-      label: `best option: ${ctx.airlineName(s(best.carrier_code))} ${s(best.route_type).toLowerCase()}, ranked #1 on delays plus cancellations`,
+      // With an airline selected, only that airline's options are left, so don't call it #1 overall.
+      label: scope.airline
+        ? `best ${ctx.airlineName(scope.airline)} option: ${s(best.route_type).toLowerCase()}, score ${num(best.recommendation_score)} on delays plus cancellations (lower is better)`
+        : `best option: ${ctx.airlineName(s(best.carrier_code))} ${s(best.route_type).toLowerCase()}, ${firstPlaceLabel(options)}`,
     };
   },
   Chart: ({ rows, ctx }) => {

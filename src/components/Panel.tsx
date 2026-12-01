@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { DatasetResult, Row } from "@/lib/contract";
 import { DATASETS } from "@/lib/contract";
-import { applyFilters, describeSupport, unsupportedFilters, type Filters } from "@/lib/filters";
+import { applyFilters, describeSupport, filterScope, unsupportedFilters, type Filters } from "@/lib/filters";
 import type { Ctx, Variant } from "@/queries/registry";
 import { Badge, Chip, Legend, type BadgeState } from "./ui";
 
@@ -69,8 +69,11 @@ export function Panel({
 }) {
   const spec = DATASETS[v.dataset];
   const rows: Row[] | null = result.status === "connected" ? applyFilters(result.rows, v.filters, filters) : null;
-  const headline = rows && rows.length ? v.headline(rows, ctx) : null;
+  const scope = filterScope(filters, v.filters);
+  const headline = rows && rows.length ? v.headline(rows, ctx, scope) : null;
   const unsupported = unsupportedFilters(filters, v.filters);
+  // The takeaway is written for the whole dataset, so say so when this view is filtered.
+  const filtered = Object.keys(scope).length > 0;
   const takeaway = demo ? v.demoTakeaway : v.takeaway;
   return (
     <article className="card flex min-w-0 flex-col gap-4 p-6 max-sm:p-4" aria-labelledby={`${v.slot}-title`}>
@@ -110,6 +113,9 @@ export function Panel({
         <a href={v.link.href} className="t-strong text-s1 hover:underline">
           {v.link.text}
         </a>
+      ) : null}
+      {takeaway && filtered ? (
+        <p className="t-small text-muted">Takeaway below is for all 10 hubs and all of January. The view above is filtered.</p>
       ) : null}
       {takeaway ? (
         <p className="flex gap-2 t-strong text-ink">

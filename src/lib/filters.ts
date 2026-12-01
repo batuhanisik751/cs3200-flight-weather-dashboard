@@ -34,6 +34,28 @@ export function unsupportedFilters(f: Filters, cols: FilterColumns): FilterName[
   return activeFilters(f).filter((name) => !cols[name]);
 }
 
+/** Filters that are switched on and that this view does apply (so its rows are filtered). */
+export function appliedFilters(f: Filters, cols: FilterColumns): FilterName[] {
+  return activeFilters(f).filter((name) => Boolean(cols[name]));
+}
+
+/** The filters this view applies, with their values, so its labels can say what they cover. */
+export interface FilterScope {
+  date?: { from: string; to: string };
+  airline?: string;
+  airport?: string;
+}
+
+export function filterScope(f: Filters, cols: FilterColumns): FilterScope {
+  const scope: FilterScope = {};
+  for (const name of appliedFilters(f, cols)) {
+    if (name === "date") scope.date = { from: f.from, to: f.to };
+    if (name === "airline") scope.airline = f.airline;
+    if (name === "airport") scope.airport = f.airport;
+  }
+  return scope;
+}
+
 export function applyFilters(rows: Row[], cols: FilterColumns, f: Filters): Row[] {
   return rows.filter((r) => {
     if (cols.date) {

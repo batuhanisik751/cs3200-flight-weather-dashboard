@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { demoData } from "@/demo/demo-data";
 import { DATASETS, DATASET_KEYS } from "./contract";
-import { applyFilters, DEFAULT_FILTERS, unsupportedFilters } from "./filters";
+import { appliedFilters, applyFilters, DEFAULT_FILTERS, filterScope, unsupportedFilters } from "./filters";
 
 const rows = [
   { flight_date: "2026-01-02", origin_iata: "BOS", dest_iata: "MIA", carrier_code: "B6" },
@@ -22,6 +22,28 @@ describe("applyFilters", () => {
   it("leaves rows alone for filters the view doesn't support", () => {
     expect(applyFilters(rows, {}, { ...DEFAULT_FILTERS, airline: "UA", airport: "BOS" })).toHaveLength(3);
     expect(unsupportedFilters({ ...DEFAULT_FILTERS, airline: "UA", airport: "BOS" }, { airport: ["origin_iata"] })).toEqual(["airline"]);
+  });
+});
+
+describe("appliedFilters", () => {
+  it("is empty with the default filters", () => {
+    expect(appliedFilters(DEFAULT_FILTERS, cols)).toEqual([]);
+  });
+  it("lists only the filters that are on and that the view uses", () => {
+    expect(appliedFilters({ ...DEFAULT_FILTERS, airline: "UA", airport: "BOS" }, { airport: ["origin_iata"] })).toEqual(["airport"]);
+    expect(appliedFilters({ ...DEFAULT_FILTERS, from: "2026-01-22" }, cols)).toEqual(["date"]);
+    expect(appliedFilters({ ...DEFAULT_FILTERS, airline: "UA" }, {})).toEqual([]);
+  });
+});
+
+describe("filterScope", () => {
+  it("is empty with the default filters", () => {
+    expect(filterScope(DEFAULT_FILTERS, cols)).toEqual({});
+  });
+  it("gives the values of the filters the view applies, and nothing else", () => {
+    const f = { ...DEFAULT_FILTERS, from: "2026-01-22", to: "2026-01-28", airline: "UA", airport: "ORD" };
+    expect(filterScope(f, cols)).toEqual({ date: { from: "2026-01-22", to: "2026-01-28" }, airline: "UA", airport: "ORD" });
+    expect(filterScope(f, { airline: "carrier_code" })).toEqual({ airline: "UA" });
   });
 });
 

@@ -116,6 +116,8 @@ FROM Ranked r
 JOIN airports o ON r.origin_id = o.airport_id
 JOIN airports d ON r.dest_id = d.airport_id
 ORDER BY o.iata_code, d.iata_code,
-         (r.route_type = 'Nonstop') DESC,
-         recommendation_score ASC,
-         r.total_avg_delay ASC;
+         recommendation_score ASC,              -- best score first, nonstop or not
+         trip_on_time_pct DESC,                 -- ties: higher on-time rate,
+         trip_cancel_pct ASC,                   --       then fewer cancellations,
+         (r.route_type = 'Nonstop') DESC,       --       then nonstop first,
+         r.total_avg_delay ASC;                 --       then lower delay
