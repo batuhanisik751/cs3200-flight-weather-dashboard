@@ -5,10 +5,11 @@
 -- ROW_NUMBER numbers each plane's flights in order of scheduled departure.
 -- Weather delay = minutes the airline attributed to weather (BTS WeatherDelay).
 -- Data: BTS On-Time Performance, January 2026. Times are local airport time.
--- Copied from the "Query 3" tab of the project doc on 2026-11-30.
+-- Same query as Query 5 in the team's 6_final_queries.sql. Runs on cs3200_aviation with all
+-- January flights loaded (add_missing_flights.sql, then fill_dep_delay.sql).
 -- Export the result grid as data/q3_tail_rotation.csv
 
-USE flight_delays;
+USE cs3200_aviation;
 
 WITH TailFlightSequence AS (
     SELECT

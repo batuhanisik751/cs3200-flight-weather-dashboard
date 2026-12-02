@@ -147,7 +147,7 @@ export function HowWeBuilt() {
           <ul className="flex flex-col gap-2">
             {[
               "One winter month only: January 2026.",
-              "Only flights between the 10 hubs.",
+              "Only flights between the 10 hubs, except the plane-rotation panel, which uses every January flight.",
               "Times are local airport time, not UTC.",
               "Delay causes are what airlines reported to BTS.",
             ].map((l) => (

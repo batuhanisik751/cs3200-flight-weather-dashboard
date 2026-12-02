@@ -137,7 +137,7 @@ export const DATASETS = {
   q3_tail_rotation: {
     file: "q3_tail_rotation.csv",
     sql: "sql/team/q3_tail_rotation.sql",
-    database: "flight_delays",
+    database: "cs3200_aviation",
     columns: {
       day_type: "text",
       leg_of_day: "int",

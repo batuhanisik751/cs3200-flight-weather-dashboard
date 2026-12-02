@@ -41,11 +41,12 @@ export interface Variant {
   link?: { text: string; href: string };
 }
 
-/** Which version each slot shows. The team chose Ray's Modified Queries (Nov 30). */
+/** Which version each slot shows. The team chose Ray's Modified Queries (Nov 30); Q3 is the plane
+ *  rotation query, Query 5 in the team's final queries (Dec 2). */
 export const ACTIVE: Record<SlotId, string> = {
   q1: "q1-modified",
   q2: "q2-modified",
-  q3: "q3-modified",
+  q3: "q3-tab1",
   q4: "q4-bands",
   q5: "q5-modified",
   q6: "q6-allpairs",
@@ -289,9 +290,9 @@ const q3Tab1: Variant = {
     const w = q3Lines(rows).weather.filter(Boolean) as Row[];
     if (w.length < 2) return "Average departure delay in minutes, by flight of the day.";
     const last = w[w.length - 1];
-    return `Average departure delay in minutes, by flight of the day. Fewer planes fly each later flight: ${num(w[0].planes).toLocaleString()} on the 1st, ${num(last.planes).toLocaleString()} by the ${ordinal(num(last.leg_of_day))}.`;
+    return `Average departure delay in minutes, by flight of the day. Fewer planes fly each later flight: ${num(w[0].planes).toLocaleString()} on the 1st, ${num(last.planes).toLocaleString()} by the ${ordinal(num(last.leg_of_day))}. Uses every January flight, not only hub-to-hub ones.`;
   },
-  takeaway: null,
+  takeaway: "After a weather-delayed first flight, the plane’s 2nd flight left 115 min late on average, against 10 min after a normal morning. By its 6th flight the gap was still 24 min.",
   demoTakeaway: "A weather-delayed morning stays with the plane all day. Even its 6th flight leaves about 24 min later than usual.",
   traveler: "If your plane’s first flight was weather-delayed, expect your later flight on it to leave late too.",
   industry: "Measures how far one morning disruption ripples through an aircraft’s day.",

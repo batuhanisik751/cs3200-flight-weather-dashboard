@@ -115,7 +115,7 @@ The team has two versions of most queries: the ones each person wrote in **Tab 1
 |---|---|---|
 | Q1 | `q1-modified` — Ray's 3: hub route performance | `q1-tab1` — Conner: knock-on delays on interstate routes (`flight_wx`) |
 | Q2 | `q2-modified` — Ray's 1: impact of each weather condition | `q2-tab1` — Ben: airports most affected by adverse weather (`flight_weather`) |
-| Q3 | `q3-modified` — Ray's 5: turnaround carry-over | `q3-tab1` — Batuhan & Ashley: tail rotation delays (`flight_delays`) |
+| Q3 | `q3-tab1` — Batuhan & Ashley: tail rotation delays (Query 5 in the final queries, all flights in `cs3200_aviation`) | `q3-modified` — Ray's 5: turnaround carry-over |
 | Q4 | `q4-bands` — Ray's 4 math, grouped into crosswind bands | `q4-modified` — Ray's 4 as written |
 | Q5 | `q5-modified` — Ray's 2: delay causes by airline | `q5-tab1` — Andrew: airline resilience (`airline_weather`) |
 | Q6 | `q6-allpairs` — every hub pair at once (powers Check my flight) | — |
