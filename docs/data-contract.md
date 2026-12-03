@@ -17,13 +17,13 @@ Types: `int` = whole number, `dec` = decimal, `text`, `date`.
 ## Dashboard-wide files (new SQL in `sql/`, run on `cs3200_aviation`)
 
 ### Headline numbers + filter bar: `data/headline_daily.csv`
-SQL: `sql/headline_numbers.sql`. Grain: one row per day × route × airline. The dashboard adds the rows up for whatever filters are selected.
+SQL: `sql/headline_numbers.sql`. Grain: one row per day × airport × side × airline. Each flight is counted at both ends: `dep` at the airport it left, `arr` at the airport it flew to. The dashboard adds up the `dep` rows for all airports, or both sides of the airport picked in the filter bar, so a flight is never counted twice.
 
 | column | type | meaning |
 |---|---|---|
 | flight_date | date | local flight date |
-| origin_iata | text | departure hub |
-| dest_iata | text | arrival hub |
+| airport_iata | text | airport |
+| side | text | `dep` (flights leaving this airport) or `arr` (flights flying to it) |
 | carrier_code | text | airline code |
 | flights | int | scheduled flights |
 | cancelled | int | cancelled flights |
@@ -34,11 +34,11 @@ SQL: `sql/headline_numbers.sql`. Grain: one row per day × route × airline. The
 | weather_delay_min | int | sum of BTS weather-delay minutes |
 | all_causes_delay_min | int | sum of all five BTS delay-cause minutes |
 
-Filters: date ✓, airline ✓, airport ✓ (matches origin or destination).
+Filters: date ✓, airline ✓, airport ✓ (flights leaving or flying to it).
 Headline cards: total flights, % cancelled, average minutes late, % of delay minutes caused by weather, and worst weather day (the day with the most weather cancellations).
 
 ### January cancellations timeline: `data/timeline_cancellations.csv`
-SQL: `sql/timeline_cancellations.sql`. Grain: one row per day × departure hub × airline.
+SQL: `sql/timeline_cancellations.sql`. Grain: one row per day × departure airport × airline.
 
 | column | type |
 |---|---|
@@ -52,13 +52,13 @@ SQL: `sql/timeline_cancellations.sql`. Grain: one row per day × departure hub �
 | cancelled_nas | int |
 | cancelled_security | int |
 
-Filters: date ✓, airline ✓, airport ✓ (departure hub).
+Filters: date ✓, airline ✓, airport ✓ (departure airport).
 
 ### Filter lists: `data/lookup_airports.csv`, `data/lookup_airlines.csv`
 SQL: `sql/lookup_airports.sql` returns `iata_code, airport_name, city, state_code, latitude, longitude`. `sql/lookup_airlines.sql` returns `carrier_code, carrier_name`.
 
 ### Note on the time fix
-In `cs3200_aviation`, actual times are stored as "flight date + clock time". So a flight that left after midnight looks almost a day early. `headline_numbers.sql` and `q6_routes_all_pairs.sql` add the missing day back to any departure that looks 3+ hours early. The team's own queries don't do this, so their delay averages run slightly low.
+In `cs3200_aviation`, actual times are stored as "flight date + clock time". So a flight that left after midnight looks almost a day early. The final dump's `flights.dep_delay_min` column has the missing day added back, and `headline_numbers.sql` and `q6_routes_all_pairs.sql` use it. Queries that work the delay out from the timestamps don't, so their delay averages run slightly low.
 
 ---
 
@@ -96,7 +96,7 @@ Filters: none apply (state-level).
 | avg_dep_delay_min | dec |
 | avg_total_breakdown_delay_min | dec |
 
-Filters: airport ✓. Airline would need `carrier_code` in the output. Date would need `flight_date`.
+Filters: airport ✓. Airline would need `carrier_code` in the output. Date would need `flight_date`. The panel ranks routes with 200+ flights, so a route with a handful of flights can't top the list.
 
 ### Q2: Weather and delays at each airport
 
@@ -136,7 +136,7 @@ Filters: none. All three would need extra grouping columns.
 
 ### Q3: Does a weather-delayed morning follow the plane all day?
 
-**Tab 1 version (Batuhan + Ashley, "Query 3" tab): `data/q3_tail_rotation.csv`.** Runs on `flight_delays` (full data). It returns 12 rows.
+**Tab 1 version (Batuhan + Ashley, "Query 3" tab): `data/q3_tail_rotation.csv`.** Runs on `cs3200_aviation` (Query 5 in the final queries). It returns 12 rows.
 
 | column | type |
 |---|---|
@@ -146,7 +146,7 @@ Filters: none. All three would need extra grouping columns.
 | avg_dep_delay_min | dec |
 | worst_dep_delay_min | int |
 
-Filters: none. On hub-only data this returns far fewer planes (about 62 on leg 1, none after leg 3). The panel handles missing legs.
+Filters: none. The panel handles missing legs.
 
 **Modified version (Ray's 5): `data/q3m_turnaround.csv`.** Runs on `cs3200_aviation`.
 
@@ -232,9 +232,9 @@ Filters: airline ✓.
 
 ### Q6: Best routing between two cities ("Check my flight")
 
-The doc's Q6 (unsigned) answers one pair at a time (`@origin`, `@dest`), so it can't power a lookup. It also expects a `flight_delays` build with `flight_routes.origin_iata`, `flights.dep_delay_min` and `flights.scheduled_elapsed_min`, which no shared database has.
+The final Q6 answers one pair at a time (`@origin`, `@dest`), so it can't power a lookup.
 
-**All-pairs version: `data/q6_routes_all_pairs.csv`.** SQL: `sql/q6_routes_all_pairs.sql`. Runs on `cs3200_aviation`, uses the same ranking as the doc's Q6, and covers all 90 hub pairs.
+**All-pairs version: `data/q6_routes_all_pairs.csv`.** SQL: `sql/q6_routes_all_pairs.sql`. Runs on `cs3200_aviation`, uses the same ranking as the final Q6, and covers every city pair with an option (41,232 pairs from 324 airports; connections can be at any airport).
 
 | column | type |
 |---|---|

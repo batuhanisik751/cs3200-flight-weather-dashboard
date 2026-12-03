@@ -17,7 +17,7 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "Weather vs. the Schedule · CS 3200",
   description:
-    "How January 2026 weather disrupted flights between ten U.S. hub airports. CS 3200 team project, Northeastern University.",
+    "How January 2026 weather disrupted U.S. flights, from 544,410 BTS flight records and NOAA weather at ten hub airports. CS 3200 team project, Northeastern University.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

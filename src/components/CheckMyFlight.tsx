@@ -1,13 +1,15 @@
 "use client";
 import { useMemo, useState } from "react";
-import type { DatasetResult } from "@/lib/contract";
-import { DATASETS } from "@/lib/contract";
+import type { DatasetResult, Row } from "@/lib/contract";
+import { DATASETS, HUBS } from "@/lib/contract";
 import { num } from "@/lib/filters";
 import { fmtDuration } from "@/lib/format";
 import { firstPlace, routeOptions, tiedOnScore } from "@/lib/route-options";
 import type { Ctx } from "@/queries/registry";
 import { EmptyState, ErrorState, badgeFor } from "./Panel";
-import { Badge, Select } from "./ui";
+import { AirportOptions, Badge, Select, type Airport } from "./ui";
+
+const HUB_CODES = new Set(HUBS.map((h) => h.iata));
 
 export function CheckMyFlight({
   result,
@@ -17,7 +19,7 @@ export function CheckMyFlight({
 }: {
   result: DatasetResult;
   demo: boolean;
-  airports: { iata: string; city: string }[];
+  airports: Airport[];
   ctx: Ctx;
 }) {
   const spec = DATASETS.q6_routes_all_pairs;
@@ -26,8 +28,37 @@ export function CheckMyFlight({
   const [airline, setAirline] = useState("");
   const [query, setQuery] = useState({ from: "BOS", to: "MIA", airline: "" });
   const rows = useMemo(() => (result.status === "connected" ? result.rows : []), [result]);
+  // Index the options by city pair once; there is a row for every option between any two airports.
+  const byPair = useMemo(() => {
+    const m = new Map<string, Row[]>();
+    for (const r of rows) {
+      const key = `${r.origin_iata}|${r.dest_iata}`;
+      const list = m.get(key);
+      if (list) list.push(r);
+      else m.set(key, [r]);
+    }
+    return m;
+  }, [rows]);
+  const destsByOrigin = useMemo(() => {
+    const m = new Map<string, Set<string>>();
+    for (const key of byPair.keys()) {
+      const [o, d] = key.split("|");
+      (m.get(o) ?? m.set(o, new Set()).get(o)!).add(d);
+    }
+    return m;
+  }, [byPair]);
+  const hasData = destsByOrigin.size > 0;
+  const fromAirports = hasData ? airports.filter((a) => destsByOrigin.has(a.iata)) : airports;
+  const destsFor = (origin: string) => (hasData ? airports.filter((a) => destsByOrigin.get(origin)?.has(a.iata)) : airports);
+  // Keep the destination if the new origin has options to it; otherwise pick its first hub (or first city).
+  const destFor = (origin: string, wanted: string) => {
+    const dests = destsFor(origin);
+    if (!hasData || dests.some((a) => a.iata === wanted)) return wanted;
+    const sorted = [...dests].sort((a, b) => Number(HUB_CODES.has(b.iata)) - Number(HUB_CODES.has(a.iata)) || a.city.localeCompare(b.city));
+    return sorted[0]?.iata ?? wanted;
+  };
   const airlines = useMemo(() => [...new Set(rows.map((r) => String(r.carrier_code)))].sort((a, b) => ctx.airlineName(a).localeCompare(ctx.airlineName(b))), [rows, ctx]);
-  const options = routeOptions(rows, query.from, query.to, query.airline);
+  const options = routeOptions(byPair.get(`${query.from}|${query.to}`) ?? [], query.from, query.to, query.airline);
   const best = options[0];
   const place = firstPlace(options);
   const rankNote =
@@ -48,7 +79,7 @@ export function CheckMyFlight({
           Which way should I fly?
         </h2>
         <p className="max-w-[720px] t-body text-ink-2">
-          Pick two of the ten hub cities. We rank every nonstop and one-stop option by its January 2026 record on delays and cancellations.
+          Pick any two U.S. airports. We rank every nonstop and one-stop option by its January 2026 record on delays and cancellations.
         </p>
       </div>
       <form
@@ -58,30 +89,31 @@ export function CheckMyFlight({
           setQuery({ from, to, airline });
         }}
       >
-        <Select label="From" value={from} onChange={(e) => setFrom(e.target.value)} className="w-[250px] max-sm:w-full">
-          {airports.map((a) => (
-            <option key={a.iata} value={a.iata}>
-              {label(a.iata)}
-            </option>
-          ))}
+        <Select
+          label="From"
+          value={from}
+          onChange={(e) => {
+            setFrom(e.target.value);
+            setTo(destFor(e.target.value, to));
+          }}
+          className="w-[250px] max-sm:w-full"
+        >
+          <AirportOptions airports={fromAirports} />
         </Select>
         <button
           type="button"
           aria-label="Swap origin and destination"
           onClick={() => {
+            if (hasData && !destsByOrigin.has(to)) return;
             setFrom(to);
-            setTo(from);
+            setTo(destFor(to, from));
           }}
           className="h-[42px] rounded-lg border border-axis bg-card px-2.5 t-strong text-ink-2 max-sm:hidden"
         >
           ⇄
         </button>
         <Select label="To" value={to} onChange={(e) => setTo(e.target.value)} className="w-[250px] max-sm:w-full">
-          {airports.map((a) => (
-            <option key={a.iata} value={a.iata}>
-              {label(a.iata)}
-            </option>
-          ))}
+          <AirportOptions airports={destsFor(from)} />
         </Select>
         <Select label="Airline (optional)" value={airline} onChange={(e) => setAirline(e.target.value)} className="w-[220px] max-sm:w-full">
           <option value="">Any airline</option>
@@ -107,7 +139,7 @@ export function CheckMyFlight({
         <p className="card p-5 t-body text-ink-2">Pick two different cities.</p>
       ) : !best ? (
         <p className="card p-5 t-body text-ink-2">
-          No {query.airline ? `${ctx.airlineName(query.airline)} ` : ""}option between {query.from} and {query.to} had at least 20 scheduled flights in January.
+          No {query.airline ? `${ctx.airlineName(query.airline)} ` : ""}option between {label(query.from)} and {label(query.to)} had at least 20 scheduled flights in January.
         </p>
       ) : (
         <div className="flex gap-5 max-lg:flex-col">
@@ -166,7 +198,7 @@ export function CheckMyFlight({
       <div className="flex flex-wrap items-center gap-3">
         <Badge state={badgeFor(result, demo)} />
         <p className="min-w-0 flex-1 t-small text-ink-2">
-          Historical January 2026 data for flights between the 10 hubs, not a live prediction. Layover time isn’t counted. Score = delay rank + cancellation rank; lower is better. Ties go to the higher on-time rate.
+          Historical January 2026 data, not a live prediction. Layover time isn’t counted. Score = delay rank + cancellation rank; lower is better. Ties go to the higher on-time rate.
         </p>
       </div>
     </section>

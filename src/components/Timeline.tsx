@@ -66,7 +66,7 @@ export function Timeline({ result, demo, filters, sqlText, takeaway }: { result:
           <h3 id="timeline-title" className="t-h3 text-ink">
             January cancellations, day by day
           </h3>
-          <p className="t-small text-ink-2">Hub-to-hub flights, stacked by the reason the airline gave for cancelling.</p>
+          <p className="t-small text-ink-2">All flights, stacked by the reason the airline gave for cancelling.</p>
         </div>
         <div className="flex rounded-lg bg-sunken p-[3px]" role="group" aria-label="Timeline view">
           {(["all", "airport"] as const).map((m) => (
@@ -77,7 +77,7 @@ export function Timeline({ result, demo, filters, sqlText, takeaway }: { result:
               aria-pressed={mode === m}
               className={`rounded-md px-3 py-1.5 t-small ${mode === m ? "border border-border bg-card text-ink" : "text-ink-2"}`}
             >
-              {m === "all" ? "All hubs" : "By airport"}
+              {m === "all" ? "All airports" : filters.airport ? "By airport" : "By hub"}
             </button>
           ))}
         </div>
@@ -133,7 +133,7 @@ export function Timeline({ result, demo, filters, sqlText, takeaway }: { result:
       )}
       <div className="flex flex-col gap-2 border-t border-border pt-3">
         <SqlToggle sqlPath={spec.sql} sqlText={sqlText} file={spec.file} />
-        <span className="t-mono text-ink-2">Filters: date · airline · airport (departure hub)</span>
+        <span className="t-mono text-ink-2">Filters: date · airline · airport (departure airport)</span>
       </div>
     </section>
   );

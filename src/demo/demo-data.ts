@@ -74,12 +74,14 @@ function buildDaily() {
       const totalLate = Math.round(departed * avgLate);
       const causeMin = Math.round(totalLate * 0.82);
       const wxShare = storm ? 0.22 : 0.04;
-      headline.push({
-        flight_date: day(i + 1), origin_iata: rt.o, dest_iata: rt.d, carrier_code: rt.c,
-        flights, cancelled, weather_cancelled: wx[j], departed,
+      const stats = {
+        carrier_code: rt.c, flights, cancelled, weather_cancelled: wx[j], departed,
         departed_15_plus_late: Math.round(departed * (storm ? 0.45 : 0.19)),
         total_dep_delay_min: totalLate, weather_delay_min: Math.round(causeMin * wxShare), all_causes_delay_min: causeMin,
-      });
+      };
+      // Counted at both ends, like headline_numbers.sql.
+      headline.push({ flight_date: day(i + 1), airport_iata: rt.o, side: "dep", ...stats });
+      headline.push({ flight_date: day(i + 1), airport_iata: rt.d, side: "arr", ...stats });
       const key = `${i}|${rt.o}|${rt.c}`;
       const t = timeline.get(key) ?? {
         flight_date: day(i + 1), origin_iata: rt.o, carrier_code: rt.c, flights: 0, cancelled: 0,

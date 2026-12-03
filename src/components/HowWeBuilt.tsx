@@ -8,7 +8,7 @@ const STEPS: { n: string; title: string; items: [string, string][] }[] = [
     n: "1",
     title: "Collect",
     items: [
-      ["BTS On-Time Reporting", "January 2026: 544,003 flights with times, tail numbers, cancellations and delay causes."],
+      ["BTS On-Time Reporting", "January 2026: 544,410 flights with times, tail numbers, cancellations and delay causes."],
       ["NOAA hourly weather", "Local Climatological Data for the station at each of the 10 hubs: wind, visibility, present weather."],
       ["Runways", "Designator, length and surface for every runway at the 10 hubs."],
     ],
@@ -17,7 +17,7 @@ const STEPS: { n: string; title: string; items: [string, string][] }[] = [
     n: "2",
     title: "Clean & load",
     items: [
-      ["Hub-to-hub only", "Kept flights between the 10 hubs: 34,049 flights."],
+      ["Every flight kept", "All 544,410 flights between 342 airports. Weather and runway data cover the 10 hubs."],
       ["Weather made comparable", "Wind converted from mph to knots. Weather codes grouped into conditions such as Snow, Fog and Freezing rain."],
       ["Loaded into MySQL", "LOAD DATA into states, airports, runways, airlines, routes, weather and flight tables."],
     ],
@@ -59,7 +59,7 @@ const TEAM: [string, string][] = [
   ["Ben Cohen", "Adverse-weather airports query, and the best-route query behind “Check my flight”"],
   ["Cevdet Batuhan Isik", "Plane rotation query (the comparison with normal mornings), and designed and built this dashboard"],
   ["Conner Gelinas", "Knock-on delays query: how late planes spread delays from state to state"],
-  ["Daniel Wong", "Dashboard: loaded the database, connected the results and wrote the takeaways"],
+  ["Daniel Wong", "Dashboard: connected the query results, wrote the takeaways, and expanded site from 10 hubs to 342 airports"],
   ["Ray Zheng", "Shared database and crosswind query, and connected the team’s queries to the database"],
 ];
 
@@ -147,7 +147,7 @@ export function HowWeBuilt() {
           <ul className="flex flex-col gap-2">
             {[
               "One winter month only: January 2026.",
-              "Only flights between the 10 hubs, except the plane-rotation panel, which uses every January flight.",
+              "Weather and runway data only for the 10 hubs, so the weather and crosswind panels cover those airports.",
               "Times are local airport time, not UTC.",
               "Delay causes are what airlines reported to BTS.",
             ].map((l) => (

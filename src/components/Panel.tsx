@@ -111,7 +111,7 @@ export function Panel({
         </a>
       ) : null}
       {takeaway && filtered ? (
-        <p className="t-small text-muted">Takeaway below is for all 10 hubs and all of January. The view above is filtered.</p>
+        <p className="t-small text-muted">Takeaway below is for all of the panel’s data. The view above is filtered.</p>
       ) : null}
       {takeaway ? (
         <p className="flex gap-2 t-strong text-ink">

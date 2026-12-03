@@ -1,5 +1,5 @@
 -- Dashboard: airline list for the filter bar and "Check my flight"
--- Only airlines that actually flew a hub-to-hub flight in January.
+-- Only airlines that actually flew a flight in January.
 -- Database: cs3200_aviation
 -- Export the result grid as data/lookup_airlines.csv
 

@@ -16,7 +16,7 @@ export function compareOptions(a: Row, b: Row): number {
   );
 }
 
-/** The options between two hubs (optionally one airline), best first. */
+/** The options between two airports (optionally one airline), best first. */
 export function routeOptions(rows: Row[], origin: string, dest: string, airline = ""): Row[] {
   return rows
     .filter((r) => r.origin_iata === origin && r.dest_iata === dest && (!airline || r.carrier_code === airline))

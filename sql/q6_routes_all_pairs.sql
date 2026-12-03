@@ -1,48 +1,33 @@
 -- Dashboard version of Query 6 (best routing between two cities), for "Check my flight"
--- Same idea as the Query 6 in the team doc, but it answers every hub pair at
--- once (no @origin / @dest settings), so the dashboard can look any pair up.
--- Differences from the doc's version:
---   * Runs on cs3200_aviation (hub-to-hub flights), so connections go through hubs.
---   * Flying time = the route's typical_air_time_min (no scheduled elapsed time
---     is stored in this schema). Layover time is still not counted.
+-- Same idea as Query 6 in the team's final queries, but it answers every city pair
+-- at once (no @origin / @dest settings), so the dashboard can look any pair up.
+-- Differences from that version:
+--   * Connections can be at any airport, and every pair with an option is listed.
 --   * Adds trip_on_time_pct: share of departures less than 15 min late
 --     (for one-stop trips, both legs).
--- Database: cs3200_aviation
+-- Flying time = average scheduled elapsed time per leg; layover time isn't counted.
+-- Database: cs3200_aviation (every January 2026 flight)
 -- Export the result grid as data/q6_routes_all_pairs.csv
 
 USE cs3200_aviation;
 
 SET @max_time_ratio = 1.5;  -- drop routings 50%+ slower than the fastest option
 
-WITH flight_delay AS (
-    SELECT
-        f.route_id,
-        f.carrier_code,
-        f.cancelled_flag,
-        -- same after-midnight fix as headline_numbers.sql
-        CASE
-            WHEN f.actual_departure_utc IS NULL THEN NULL
-            WHEN TIMESTAMPDIFF(MINUTE, f.scheduled_departure_utc, f.actual_departure_utc) < -180
-                THEN TIMESTAMPDIFF(MINUTE, f.scheduled_departure_utc, f.actual_departure_utc) + 1440
-            ELSE TIMESTAMPDIFF(MINUTE, f.scheduled_departure_utc, f.actual_departure_utc)
-        END AS dep_delay_min
-    FROM flights f
-),
-LegStats AS (
+WITH LegStats AS (
     -- Track record of every airline on every leg (min. 20 scheduled flights)
     SELECT
         fr.origin_airport_id,
         fr.dest_airport_id,
-        fd.carrier_code,
+        f.carrier_code,
         COUNT(*)                                                     AS flights,
-        AVG(CASE WHEN fd.cancelled_flag THEN 1.0 ELSE 0 END)         AS cancel_rate,
-        AVG(fd.dep_delay_min)                                        AS avg_delay,      -- cancelled = NULL, skipped
-        AVG(CASE WHEN fd.dep_delay_min < 15 THEN 1.0
-                 WHEN fd.dep_delay_min >= 15 THEN 0 END)             AS on_time_rate,
-        MAX(fr.typical_air_time_min)                                 AS air_time_min
-    FROM flight_delay fd
-    JOIN flight_routes fr ON fd.route_id = fr.route_id
-    GROUP BY fr.origin_airport_id, fr.dest_airport_id, fd.carrier_code
+        AVG(CASE WHEN f.cancelled_flag THEN 1.0 ELSE 0 END)          AS cancel_rate,
+        AVG(f.dep_delay_min)                                         AS avg_delay,      -- cancelled = NULL, skipped
+        AVG(CASE WHEN f.dep_delay_min < 15 THEN 1.0
+                 WHEN f.dep_delay_min >= 15 THEN 0 END)              AS on_time_rate,
+        AVG(f.scheduled_elapsed_min)                                 AS air_time_min
+    FROM flights f
+    JOIN flight_routes fr ON f.route_id = fr.route_id
+    GROUP BY fr.origin_airport_id, fr.dest_airport_id, f.carrier_code
     HAVING COUNT(*) >= 20
 ),
 RouteOptions AS (

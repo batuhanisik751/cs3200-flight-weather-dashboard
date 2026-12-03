@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { demoData } from "@/demo/demo-data";
 import { DATASETS, DATASET_KEYS } from "./contract";
-import { appliedFilters, applyFilters, DEFAULT_FILTERS, filterScope, unsupportedFilters } from "./filters";
+import { appliedFilters, applyFilters, DEFAULT_FILTERS, filterScope, headlineRows, unsupportedFilters } from "./filters";
 
 const rows = [
   { flight_date: "2026-01-02", origin_iata: "BOS", dest_iata: "MIA", carrier_code: "B6" },
@@ -22,6 +22,28 @@ describe("applyFilters", () => {
   it("leaves rows alone for filters the view doesn't support", () => {
     expect(applyFilters(rows, {}, { ...DEFAULT_FILTERS, airline: "UA", airport: "BOS" })).toHaveLength(3);
     expect(unsupportedFilters({ ...DEFAULT_FILTERS, airline: "UA", airport: "BOS" }, { airport: ["origin_iata"] })).toEqual(["airline"]);
+  });
+});
+
+describe("headlineRows", () => {
+  // Two flights: BOS → MIA (B6) and ORD → BOS (UA), each counted at both ends.
+  const h = [
+    { flight_date: "2026-01-02", airport_iata: "BOS", side: "dep", carrier_code: "B6", flights: 1 },
+    { flight_date: "2026-01-02", airport_iata: "MIA", side: "arr", carrier_code: "B6", flights: 1 },
+    { flight_date: "2026-01-25", airport_iata: "ORD", side: "dep", carrier_code: "UA", flights: 1 },
+    { flight_date: "2026-01-25", airport_iata: "BOS", side: "arr", carrier_code: "UA", flights: 1 },
+  ];
+  const total = (f: typeof DEFAULT_FILTERS) => headlineRows(h, f).reduce((a, r) => a + Number(r.flights), 0);
+  it("counts each flight once across all airports", () => {
+    expect(total(DEFAULT_FILTERS)).toBe(2);
+  });
+  it("counts flights leaving or flying to the picked airport", () => {
+    expect(total({ ...DEFAULT_FILTERS, airport: "BOS" })).toBe(2);
+    expect(total({ ...DEFAULT_FILTERS, airport: "MIA" })).toBe(1);
+  });
+  it("applies the date and airline filters too", () => {
+    expect(total({ ...DEFAULT_FILTERS, airline: "UA" })).toBe(1);
+    expect(total({ ...DEFAULT_FILTERS, airport: "BOS", from: "2026-01-20" })).toBe(1);
   });
 });
 

@@ -68,6 +68,18 @@ export function applyFilters(rows: Row[], cols: FilterColumns, f: Filters): Row[
   });
 }
 
+/**
+ * Rows of headline_daily.csv to add up for the filters. That file counts every flight at
+ * both ends (side "dep" at the airport it left, "arr" at the airport it flew to). With no
+ * airport picked, only the "dep" rows count, so each flight counts once; with one picked,
+ * both of its sides count: every flight leaving or flying to it.
+ */
+export function headlineRows(rows: Row[], f: Filters): Row[] {
+  return applyFilters(rows, { date: "flight_date", airline: "carrier_code" }, f).filter((r) =>
+    f.airport ? r.airport_iata === f.airport : r.side === "dep",
+  );
+}
+
 export function describeSupport(cols: FilterColumns): string {
   const names = (["date", "airline", "airport"] as FilterName[]).filter((n) => cols[n]);
   return names.length ? `Filters: ${names.join(" · ")}` : "Filters: none";

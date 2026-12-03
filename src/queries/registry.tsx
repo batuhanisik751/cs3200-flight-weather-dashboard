@@ -114,24 +114,35 @@ const q1Tab1: Variant = {
   techniques: ["CTE", "conditional aggregation", "time-zone conversion", "HAVING"],
 };
 
+// Routes with only a few flights swing to extreme averages, so the panel ranks busy routes.
+const MIN_ROUTE_FLIGHTS = 200;
+const busyRoutes = (rows: Row[]) => {
+  const busy = rows.filter((r) => num(r.total_flights) >= MIN_ROUTE_FLIGHTS);
+  return busy.length ? busy : rows;
+};
+
 const q1Modified: Variant = {
   id: "q1-modified",
   slot: "q1",
   version: "Modified Queries version",
   owner: "Ray",
-  title: "Which interstate hub routes have the worst delays, taxi-out times and cancellations?",
+  title: "Which interstate routes have the worst delays, taxi-out times and cancellations?",
   dataset: "q1m_hub_routes",
   filters: { airport: ["origin_iata", "dest_iata"] },
   headline: (rows, _ctx, scope) => {
-    const top = maxBy(rows, "avg_dep_delay_min");
+    const top = maxBy(busyRoutes(rows), "avg_dep_delay_min");
     if (!top) return null;
-    const among = scope.airport ? `the worst interstate hub route to or from ${scope.airport}` : "the worst interstate hub route";
+    const among = scope.airport ? `the worst interstate route to or from ${scope.airport}` : "the worst interstate route";
     return { value: `${r1(top.avg_dep_delay_min)} min`, label: `average departure delay on ${s(top.origin_iata)} → ${s(top.dest_iata)}, ${among}` };
   },
+  caption: (rows) =>
+    busyRoutes(rows) === rows
+      ? `No route here had ${MIN_ROUTE_FLIGHTS}+ flights, so all ${rows.length.toLocaleString()} are ranked.`
+      : `Ranks the ${busyRoutes(rows).length.toLocaleString()} of ${rows.length.toLocaleString()} interstate routes with at least ${MIN_ROUTE_FLIGHTS} January flights (about 7 a day).`,
   Chart: ({ rows }) => (
     <HBarChart
-      label="Average departure delay by hub route"
-      data={[...rows]
+      label="Average departure delay by route"
+      data={[...busyRoutes(rows)]
         .sort((a, b) => num(b.avg_dep_delay_min) - num(a.avg_dep_delay_min))
         .slice(0, 10)
         .map((r) => ({
@@ -142,7 +153,7 @@ const q1Modified: Variant = {
         }))}
     />
   ),
-  takeaway: "Flights out of Miami and Dallas/Fort Worth fill most of the worst routes: MIA → SFO averaged 29 min late, against 17 min on the typical interstate hub route.",
+  takeaway: "Chicago O’Hare is on 8 of the 20 worst busy routes: South Bend → O’Hare averaged 42 min late, against 15.5 min on the typical interstate route.",
   demoTakeaway: "A handful of long interstate routes carry most of the delay between hubs.",
   traveler: "Check how your route compares before picking a flight.",
   industry: "Flags routes where taxi-out time and delays point to congestion.",
@@ -225,7 +236,7 @@ const q2Modified: Variant = {
         }))}
     />
   ),
-  takeaway: "Freezing rain cancelled 77% of departures and snow 23%, against about 3.5% in clear or cloudy weather. Rain and fog barely changed the cancellation rate.",
+  takeaway: "Freezing rain cancelled 85% of departures and snow 24%, against about 3% in clear or cloudy weather. Rain and fog only raised it to about 5%.",
   demoTakeaway: "Freezing rain and snow cancel far more flights than any other weather.",
   traveler: "Freezing rain in the forecast is the strongest sign your flight may not go.",
   industry: "Quantifies the delay and cancellation cost of each type of weather.",
@@ -551,7 +562,7 @@ const q5Modified: Variant = {
         }))}
     />
   ),
-  takeaway: "Weather caused only about 7% of delay minutes. The airlines’ own problems and late-arriving planes caused about 70%, and American lost the most time per flight.",
+  takeaway: "Weather caused only about 10% of delay minutes. The airlines’ own problems and late-arriving planes caused about 72%, and JetBlue, SkyWest and Frontier lost the most time, about 22 min per flight.",
   demoTakeaway: "Most delay minutes come from the airlines themselves and late-arriving aircraft, not weather.",
   traveler: "Shows which airlines lose the most time per flight, and why.",
   industry: "Separates delays airlines control from ones they don’t.",
@@ -606,7 +617,7 @@ const q6AllPairs: Variant = {
     );
   },
   link: { text: "Try any city pair in Check my flight  ↓", href: "#check" },
-  takeaway: "For 14 of the 90 city pairs, a one-stop routing beat every nonstop on delays and cancellations. For the rest, a nonstop ranked first or tied for first.",
+  takeaway: "For 963 of the 4,560 city pairs with a nonstop, a one-stop routing beat every nonstop on delays and cancellations. For the rest, a nonstop ranked first or tied for first.",
   demoTakeaway: "Nonstops usually win, but a one-stop through ATL beats some nonstops on cancellations.",
   traveler: "Compare nonstop and one-stop options before you book.",
   industry: "Shows which connections customers would avoid if they could see the record.",

@@ -6,16 +6,21 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 // ---------- shared ----------
 
-function useWidth(initial = 540) {
+function useWidth(initial = 540, min = 260) {
   const ref = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(initial);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => setW(Math.max(260, Math.round(e.contentRect.width))));
+    const measure = (width: number) => setW(Math.max(min, Math.round(width)));
+    // Measure now, before the browser paints, so a chart that appears (like the timeline's
+    // "By hub" view) is drawn at its real width from the first frame. The observer only
+    // reports after a paint, so on its own it showed the default width for one frame.
+    measure(el.getBoundingClientRect().width);
+    const ro = new ResizeObserver(([e]) => measure(e.contentRect.width));
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [min]);
   return [ref, w] as const;
 }
 
@@ -25,9 +30,10 @@ interface Tip {
   lines: string[];
 }
 
-/** Wrapper that owns width measurement and the hover tooltip. */
-function Frame({ height, children, label }: { height: number; label: string; children: (w: number, hover: Hover) => ReactNode }) {
-  const [ref, w] = useWidth();
+/** Wrapper that owns width measurement and the hover tooltip. Small multiples pass a lower
+ *  minWidth so they shrink to their grid cell instead of spilling into the next one. */
+function Frame({ height, children, label, minWidth }: { height: number; label: string; minWidth?: number; children: (w: number, hover: Hover) => ReactNode }) {
+  const [ref, w] = useWidth(540, minWidth);
   const [tip, setTip] = useState<Tip | null>(null);
   const hover: Hover = (lines) => ({
     onMouseMove: (e) => {
@@ -386,11 +392,17 @@ export function StackedColumns({
   const PH = height - PB - PT;
   const max = niceMax(Math.max(...data.map((d) => d.segments.reduce((a, s) => a + s.value, 0)), 1));
   const ticks = compact ? [0, max] : [0, max / 3, (2 * max) / 3, max];
+  // Small multiples have a narrow axis, so 1,200 is written 1.2k there.
+  const tickLabel = (t: number) => (compact && t >= 1000 ? `${Number((t / 1000).toFixed(1))}k` : String(Math.round(t)));
   return (
-    <Frame height={height} label={label}>
+    <Frame height={height} label={label} minWidth={compact ? 100 : undefined}>
       {(w, hover) => {
-        const PL = compact ? 30 : 44;
+        const PL = compact ? 36 : 44;
         const PW = w - PL - 6;
+        // A narrow small multiple only has room for the first and last date.
+        const every = compact && PW < 160 ? data.length : showEvery;
+        // Skip a date label that would sit on top of the last one.
+        const showLabel = (i: number) => i === data.length - 1 || (i % every === 0 && data.length - 1 - i >= Math.ceil(every / 2));
         const slot = PW / Math.max(1, data.length);
         const BW = Math.max(2, Math.min(22, slot * 0.62));
         const sy = (v: number) => (PH * v) / max;
@@ -400,7 +412,7 @@ export function StackedColumns({
               <g key={i}>
                 <rect x={PL} y={PT + PH - sy(t)} width={PW} height={1} fill={t === 0 ? "var(--axis)" : "var(--grid)"} />
                 <text x={PL - 8} y={PT + PH - sy(t) + 4} textAnchor="end" style={TXT}>
-                  {Math.round(t)}
+                  {tickLabel(t)}
                 </text>
               </g>
             ))}
@@ -423,8 +435,14 @@ export function StackedColumns({
                       <rect key={s.key} x={x} y={y} width={BW} height={segH} fill={colors[s.key]} />
                     );
                   })}
-                  {i % showEvery === 0 || i === data.length - 1 ? (
-                    <text x={x + BW / 2} y={PT + PH + (compact ? 14 : 20)} textAnchor="middle" style={TXT}>
+                  {showLabel(i) ? (
+                    // In a small multiple, pin the first and last labels inside the chart's edges.
+                    <text
+                      x={compact && i === 0 ? x : compact && i === data.length - 1 ? x + BW : x + BW / 2}
+                      y={PT + PH + (compact ? 14 : 20)}
+                      textAnchor={compact && i === 0 ? "start" : compact && i === data.length - 1 ? "end" : "middle"}
+                      style={TXT}
+                    >
                       {d.label}
                     </text>
                   ) : null}

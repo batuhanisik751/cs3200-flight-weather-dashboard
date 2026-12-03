@@ -1,5 +1,5 @@
 -- Dashboard: airport list for the filter bar and "Check my flight"
--- Database: cs3200_aviation
+-- Database: cs3200_aviation (every airport with a January 2026 flight)
 -- Export the result grid as data/lookup_airports.csv
 
 USE cs3200_aviation;

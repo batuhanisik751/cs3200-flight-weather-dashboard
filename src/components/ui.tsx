@@ -1,5 +1,32 @@
 "use client";
 import type { ReactNode, SelectHTMLAttributes } from "react";
+import { HUBS } from "@/lib/contract";
+
+export interface Airport {
+  iata: string;
+  city: string;
+}
+
+const HUB_CODES = new Set(HUBS.map((h) => h.iata));
+const byCity = (a: Airport, b: Airport) => a.city.localeCompare(b.city) || a.iata.localeCompare(b.iata);
+
+/** The <option>s for an airport picker: the 10 hubs first, then every other airport, each by city. */
+export function AirportOptions({ airports }: { airports: Airport[] }) {
+  const hubs = airports.filter((a) => HUB_CODES.has(a.iata)).sort(byCity);
+  const others = airports.filter((a) => !HUB_CODES.has(a.iata)).sort(byCity);
+  const option = (a: Airport) => (
+    <option key={a.iata} value={a.iata}>
+      {a.city} ({a.iata})
+    </option>
+  );
+  if (!hubs.length || !others.length) return <>{[...hubs, ...others].map(option)}</>;
+  return (
+    <>
+      <optgroup label="Hub airports">{hubs.map(option)}</optgroup>
+      <optgroup label="Other airports">{others.map(option)}</optgroup>
+    </>
+  );
+}
 
 export type BadgeState = "connected" | "sample" | "missing" | "error";
 
@@ -54,7 +81,8 @@ export function Select({
 
 export function StatTile({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
-    <div className="card flex min-w-0 flex-col gap-1.5 px-5 py-[18px]">
+    // h-full: every tile in a row matches the tallest, even when one subtitle wraps.
+    <div className="card flex h-full min-w-0 flex-col gap-1.5 px-5 py-[18px]">
       <span className="t-caps text-ink-2">{label}</span>
       <span className="t-tile text-ink">{value}</span>
       <span className="t-small text-ink-2">{sub}</span>

@@ -1,15 +1,16 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { demoData } from "@/demo/demo-data";
-import { AIRLINE_NAMES, DATASETS, DATASET_KEYS, HUBS, SCHEMA_CONFIRMED, type DatasetKey, type DatasetResult } from "@/lib/contract";
-import { applyFilters, DEFAULT_FILTERS, num, sum, type Filters } from "@/lib/filters";
+import { AIRLINE_NAMES, airlineNames, DATASETS, DATASET_KEYS, HUBS, SCHEMA_CONFIRMED, type DatasetKey, type DatasetResult } from "@/lib/contract";
+import { DEFAULT_FILTERS, headlineRows, num, sum, type Filters } from "@/lib/filters";
 import { fmtDay, fmtInt, fmtPct } from "@/lib/format";
+import { unpackDatasets, type PackedDatasets } from "@/lib/pack";
 import { activeVariant, SLOTS, type Ctx } from "@/queries/registry";
 import { CheckMyFlight } from "./CheckMyFlight";
 import { HowWeBuilt } from "./HowWeBuilt";
 import { badgeFor, Panel } from "./Panel";
 import { Timeline } from "./Timeline";
-import { Badge, Chip, SectionHeading, Select, StatTile } from "./ui";
+import { AirportOptions, Badge, Chip, SectionHeading, Select, StatTile } from "./ui";
 
 const DATE_PRESETS: { label: string; from: string; to: string }[] = [
   { label: "Jan 1 – Jan 31, 2026", from: "2026-01-01", to: "2026-01-31" },
@@ -22,7 +23,6 @@ const DATE_PRESETS: { label: string; from: string; to: string }[] = [
   { label: "Jan 29 – 31", from: "2026-01-29", to: "2026-01-31" },
 ];
 
-const HEADLINE_COLS = { date: "flight_date", airline: "carrier_code", airport: ["origin_iata", "dest_iata"] };
 const titleCase = (s: string) => s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
 
 function Logo() {
@@ -34,7 +34,8 @@ function Logo() {
   );
 }
 
-export function Dashboard({ datasets, sql }: { datasets: Record<DatasetKey, DatasetResult>; sql: Record<string, string> }) {
+export function Dashboard({ datasets: packed, sql }: { datasets: PackedDatasets; sql: Record<string, string> }) {
+  const datasets = useMemo(() => unpackDatasets(packed), [packed]);
   const [demo, setDemo] = useState(process.env.NEXT_PUBLIC_DEMO === "1");
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -51,8 +52,7 @@ export function Dashboard({ datasets, sql }: { datasets: Record<DatasetKey, Data
 
   const ctx = useMemo<Ctx>(() => {
     const lk = data.lookup_airlines;
-    const names: Record<string, string> = { ...AIRLINE_NAMES };
-    if (lk.status === "connected") for (const r of lk.rows) names[String(r.carrier_code)] = String(r.carrier_name).replace(/\s+(Inc\.|Co\.|Corp\.)$/, "");
+    const names = airlineNames(lk.status === "connected" ? lk.rows : []);
     return { airlineName: (c: string) => names[c] ?? c };
   }, [data]);
 
@@ -81,7 +81,7 @@ export function Dashboard({ datasets, sql }: { datasets: Record<DatasetKey, Data
   const allConnected = connected === statusItems.length;
 
   const headline = data.headline_daily;
-  const hRows = headline.status === "connected" ? applyFilters(headline.rows, HEADLINE_COLS, filters) : [];
+  const hRows = useMemo(() => (headline.status === "connected" ? headlineRows(headline.rows, filters) : []), [headline, filters]);
   const tiles = (() => {
     if (headline.status !== "connected" || hRows.length === 0) {
       const sub = headline.status === "connected" ? "no flights match the filters" : headline.status === "missing" ? "waiting for data/headline_daily.csv" : "headline_daily.csv has an error";
@@ -95,7 +95,7 @@ export function Dashboard({ datasets, sql }: { datasets: Record<DatasetKey, Data
     const worst = [...byDay.entries()].sort((a, b) => b[1] - a[1])[0];
     const causes = sum(hRows, "all_causes_delay_min");
     return [
-      { label: "Flights", value: fmtInt(flights), sub: filters.airport || filters.airline ? "matching the filters" : "hub-to-hub, in the date range" },
+      { label: "Flights", value: fmtInt(flights), sub: filters.airport ? `leaving or flying to ${filters.airport}` : filters.airline ? "matching the filters" : "all airports, in the date range" },
       { label: "Cancelled", value: flights ? fmtPct((100 * cancelled) / flights) : "—", sub: `${fmtInt(cancelled)} flights` },
       { label: "Avg. minutes late", value: departed ? `${Math.round(sum(hRows, "total_dep_delay_min") / departed)} min` : "—", sub: "per departed flight; early counts as 0" },
       { label: "Delay from weather", value: causes ? fmtPct((100 * sum(hRows, "weather_delay_min")) / causes, 0) : "—", sub: "of delay minutes with a BTS cause" },
@@ -161,7 +161,7 @@ export function Dashboard({ datasets, sql }: { datasets: Record<DatasetKey, Data
           <span className="t-caps text-s1">CS 3200 · Databases · Fall 2026 · Team project</span>
           <h1 className="t-h1 text-ink">Weather vs. the schedule</h1>
           <p className="max-w-[780px] t-lead text-ink-2 max-sm:t-body">
-            How January 2026 weather disrupted flights between ten U.S. hub airports. Built from BTS on-time flight records and NOAA hourly weather observations,
+            How January 2026 weather disrupted U.S. flights. Built from 544,410 BTS on-time flight records for the month and NOAA hourly weather at ten hub airports,
             joined in one MySQL database.
           </p>
           <div className="flex flex-wrap gap-2 pt-1.5">
@@ -208,12 +208,8 @@ export function Dashboard({ datasets, sql }: { datasets: Record<DatasetKey, Data
               ))}
             </Select>
             <Select label="Airport" value={filters.airport} onChange={(e) => setFilters((f) => ({ ...f, airport: e.target.value }))} className="w-[220px] max-sm:w-[calc(50%-6px)]">
-              <option value="">All 10 hubs</option>
-              {airports.map((a) => (
-                <option key={a.iata} value={a.iata}>
-                  {a.city} ({a.iata})
-                </option>
-              ))}
+              <option value="">All airports</option>
+              <AirportOptions airports={airports} />
             </Select>
             <button type="button" disabled={!anyFilter} onClick={() => setFilters(DEFAULT_FILTERS)} className="px-1 py-2.5 t-strong text-s1 disabled:text-muted">
               Reset filters
@@ -231,7 +227,7 @@ export function Dashboard({ datasets, sql }: { datasets: Record<DatasetKey, Data
             </h2>
             <Badge state={badgeFor(headline, demo)} />
           </div>
-          <div className="grid grid-cols-5 gap-5 max-lg:grid-cols-3 max-md:grid-cols-2 max-sm:gap-2.5">
+          <div className="grid auto-rows-fr grid-cols-5 gap-5 max-lg:grid-cols-3 max-md:grid-cols-2 max-sm:gap-2.5">
             {tiles.map((t, i) => (
               <div key={t.label} className={i === 4 ? "max-md:col-span-2 max-lg:col-span-1" : ""}>
                 <StatTile label={t.label} value={t.value} sub={t.sub} />

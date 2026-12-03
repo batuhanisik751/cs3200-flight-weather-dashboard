@@ -1,6 +1,6 @@
 # Weather vs. the Schedule — CS 3200 flight-weather dashboard
 
-The website for our CS 3200 (Databases) team project, **"Historical Analysis of Weather Impacts on Flight Operations."** It shows how January 2026 weather disrupted flights between ten U.S. hub airports (BOS, JFK, ORD, ATL, DFW, DEN, MIA, LAX, SFO, SEA), using the team's SQL queries.
+The website for our CS 3200 (Databases) team project, **"Historical Analysis of Weather Impacts on Flight Operations."** It shows how January 2026 weather disrupted U.S. flights, using the team's SQL queries on all 544,410 January flights in the team's database, with NOAA weather and runway data for ten hub airports (BOS, JFK, ORD, ATL, DFW, DEN, MIA, LAX, SFO, SEA).
 
 - **Due:** Mon Dec 7, 2026 · **Project Fair:** Dec 8 and Dec 11
 - **Live site:** https://cs3200-flight-weather-dashboard.vercel.app · sample-data preview: https://cs3200-flight-weather-dashboard.vercel.app/?demo=1
@@ -22,7 +22,7 @@ Tick a box when its CSV is in `data/` and the panel shows a green **Connected** 
 - [x] Q3 (`data/q3_tail_rotation.csv`, or `data/q3m_turnaround.csv`)
 - [x] Q4 crosswind bands (`data/q4_crosswind_bands.csv`, or `data/q4m_runway_crosswind.csv`)
 - [x] Q5 (`data/q5_carrier_resilience.csv`, or `data/q5m_airline_delay_causes.csv`)
-- [x] Q6 / Check my flight, all hub pairs (`data/q6_routes_all_pairs.csv`)
+- [x] Q6 / Check my flight, every city pair (`data/q6_routes_all_pairs.csv`)
 - [x] January cancellations timeline (`data/timeline_cancellations.csv`)
 - [x] Filter lists: airlines and airports (`data/lookup_airlines.csv`, `data/lookup_airports.csv`)
 - [x] Schema diagram (set `SCHEMA_CONFIRMED = true` in `src/lib/contract.ts` once the team confirms `create_tables.sql` is final)
@@ -37,9 +37,9 @@ The site counts these itself: the top bar and footer say "N of 10 data sources c
 |---|---|---|
 | Headline numbers | Flights, % cancelled, average minutes late, share of delay caused by weather, worst weather day | `headline_daily.csv` |
 | Filter bar | Date range, airline, airport. Each filter applies only to views whose CSV has that column; other panels say "doesn't apply" | — |
-| January timeline | Cancellations per day, stacked by cause. "By airport" switches to one small chart per hub | `timeline_cancellations.csv` |
+| January timeline | Cancellations per day, stacked by cause. "By hub" switches to one small chart per hub (or the airport picked in the filter bar) | `timeline_cancellations.csv` |
 | Q1–Q6 panels | Same layout for every query: question, key number, chart, one-line takeaway, "Who uses this" (travelers and industry), "Show the SQL" | one CSV per panel |
-| Check my flight | Pick two hub cities (and optionally an airline); ranks every nonstop and one-stop option by its January record | `q6_routes_all_pairs.csv` |
+| Check my flight | Pick any two airports (and optionally an airline); ranks every nonstop and one-stop option by its January record | `q6_routes_all_pairs.csv` |
 | How we built it | Data sources, cleaning steps, the 9-table schema, limitations, team | — |
 
 Every panel shows one of four states:
@@ -64,17 +64,17 @@ The team's database is a local MySQL server that Vercel can't reach, so the site
 
 The CSVs are read and checked at build time (`src/lib/load-data.ts` → `src/lib/csv.ts`). Raw datasets (the BTS and NOAA files) are never committed — only the small result CSVs.
 
-### Build the database on your computer
+### Load the database on your computer
 
-Every dashboard query runs on the shared `cs3200_aviation` database. To build your own copy, download the **Database Setup** folder from the team Drive (it has `create_tables.sql` and the raw CSVs), then run:
+Every dashboard query runs on the shared `cs3200_aviation` database. Download the team's final dump from the Drive's **FINAL SUBMISSION FOLDER** and load it:
 
 ```bash
-./scripts/build-database.sh ~/Downloads/"CS3200 Aviation Project"/"Database Setup"
+mysql -u root -p < ~/Downloads/"CS3200 Aviation Project"/"FINAL SUBMISSION FOLDER"/cs3200_aviation_group8_dump_final.sql
 ```
 
-It asks for your MySQL password, creates the database, runs `create_tables.sql` unchanged, then loads the CSVs with `sql/setup/load_cs3200_aviation.sql` (about 10 seconds). It stops if `cs3200_aviation` already exists; add `-r` to drop it and build it again. Use `-P` for another port, like the export script.
+That creates `cs3200_aviation` with all 544,410 January flights (about 10 seconds; it replaces the tables if the database already exists). Then `./scripts/export-results.sh` writes every dashboard CSV into `data/`. The CSVs in `data/` now come from this dump, and the final queries' results match it.
 
-The rebuild was checked against the result screenshots of the Modified Queries in the team doc. Queries 2–5 give the same numbers; Query 1 (weather conditions) is within about 1% per condition, because the rule for grouping NOAA weather codes into conditions isn't written down. The grouping used is in step 6 of the load file.
+`scripts/build-database.sh` builds the earlier hub-to-hub version of the database from the Drive's **Database Setup** folder (34,049 flights). The site no longer uses it.
 
 ### Step by step: connect one query's results
 
@@ -113,12 +113,12 @@ The team has two versions of most queries: the ones each person wrote in **Tab 1
 
 | Slot | Shown now (`ACTIVE`) | Alternative |
 |---|---|---|
-| Q1 | `q1-modified` — Ray's 3: hub route performance | `q1-tab1` — Conner: knock-on delays on interstate routes (`flight_wx`) |
+| Q1 | `q1-modified` — Ray's 3: interstate route performance | `q1-tab1` — Conner: knock-on delays on interstate routes (`flight_wx`) |
 | Q2 | `q2-modified` — Ray's 1: impact of each weather condition | `q2-tab1` — Ben: airports most affected by adverse weather (`flight_weather`) |
 | Q3 | `q3-tab1` — Batuhan & Ashley: tail rotation delays (Query 5 in the final queries, all flights in `cs3200_aviation`) | `q3-modified` — Ray's 5: turnaround carry-over |
 | Q4 | `q4-bands` — Ray's 4 math, grouped into crosswind bands | `q4-modified` — Ray's 4 as written |
 | Q5 | `q5-modified` — Ray's 2: delay causes by airline | `q5-tab1` — Andrew: airline resilience (`airline_weather`) |
-| Q6 | `q6-allpairs` — every hub pair at once (powers Check my flight) | — |
+| Q6 | `q6-allpairs` — every city pair at once (powers Check my flight) | — |
 
 **To switch a slot:** edit one line in `ACTIVE` at the top of `src/queries/registry.tsx` (for example `q2: "q2-modified"`), add that version's CSV to `data/`, and push. The panel layout stays the same.
 
@@ -166,17 +166,17 @@ Demo mode can also be forced for a whole deployment with the environment variabl
 
 | File | What it is |
 |---|---|
-| `sql/headline_numbers.sql` | Headline numbers and the filter data: one row per day × route × airline |
-| `sql/timeline_cancellations.sql` | Cancellations per day × departure hub × airline, split by cause code |
+| `sql/headline_numbers.sql` | Headline numbers and the filter data: one row per day × airport × side (leaving or flying to) × airline |
+| `sql/timeline_cancellations.sql` | Cancellations per day × departure airport × airline, split by cause code |
 | `sql/lookup_airports.sql`, `sql/lookup_airlines.sql` | Lists for the filter bar and Check my flight |
 | `sql/q4_crosswind_bands.sql` | Ray's Q4 crosswind math, grouped into 0–10 / 10–15 / 15–20 / 20+ knot bands |
-| `sql/q6_routes_all_pairs.sql` | Q6 rewritten to rank every hub pair at once (the doc's Q6 answers one pair at a time) |
+| `sql/q6_routes_all_pairs.sql` | Q6 rewritten to rank every city pair at once (the final Q6 answers one pair at a time) |
 | `sql/team/` | Copies of each teammate's query from the project doc, shown under "Show the SQL" |
-| `sql/setup/load_cs3200_aviation.sql` | Loads the Drive's Database Setup CSVs into the 9 tables (run by `scripts/build-database.sh`) |
+| `sql/setup/load_cs3200_aviation.sql` | Loads the Drive's Database Setup CSVs into the 9 tables (the earlier hub-to-hub build, run by `scripts/build-database.sh`) |
 
-The files in `sql/` (not `sql/team/`) run on Ray's `cs3200_aviation` database and were tested on a rebuild of it (34,049 hub-to-hub flights; Q6 covers all 90 hub pairs).
+The files in `sql/` (not `sql/team/`) run on Ray's `cs3200_aviation` database and were tested on the team's final dump (544,410 flights; Check my flight covers 41,232 city pairs from 324 airports). For BOS → MIA, Check my flight lists the same options, delays, cancellation rates and scores as the final Query 6.
 
-**Time fix:** in `cs3200_aviation`, actual times are stored as "flight date + clock time", so a flight that left after midnight looks almost a day early. `headline_numbers.sql` and `q6_routes_all_pairs.sql` add the missing day back to any departure that looks 3+ hours early. The team's own queries don't, so their delay averages run slightly low.
+**Time fix:** in `cs3200_aviation`, actual times are stored as "flight date + clock time", so a flight that left after midnight looks almost a day early. The final dump's `flights.dep_delay_min` column has the missing day added back, and `headline_numbers.sql` and `q6_routes_all_pairs.sql` use it. Queries that work the delay out from the timestamps don't, so their delay averages run slightly low.
 
 ---
 
@@ -186,9 +186,9 @@ The files in `sql/` (not `sql/team/`) run on Ray's `cs3200_aviation` database an
 data/                  CSV results (one per panel)
 docs/data-contract.md  File names, columns and types for every CSV
 docs/design/           Figma screenshots
-scripts/               build-database.sh (builds cs3200_aviation), export-results.sh (optional bulk export)
+scripts/               export-results.sh (bulk export), build-database.sh (earlier hub-to-hub build)
 sql/                   Dashboard SQL (runs on cs3200_aviation)
-sql/setup/             Load script for cs3200_aviation
+sql/setup/             Load script for the earlier hub-to-hub build
 sql/team/              Teammates' queries, copied from the project doc
 src/app/               Next.js page, layout, global styles and design tokens
 src/components/        Panels, charts, timeline, Check my flight, How we built it
@@ -204,7 +204,7 @@ Tech: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, IBM Plex Sa
 ## Known limitations (also shown on the site)
 
 - One winter month only: January 2026.
-- Only flights between the 10 hubs (team decision, Nov 29).
+- Weather and runway data only for the 10 hubs, so the weather and crosswind panels cover those airports.
 - Times are local airport time, even where columns are named `_utc`.
 - Delay causes are what airlines reported to BTS.
 

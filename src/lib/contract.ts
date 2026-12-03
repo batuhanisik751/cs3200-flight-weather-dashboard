@@ -20,8 +20,8 @@ export const DATASETS = {
     database: "cs3200_aviation",
     columns: {
       flight_date: "date",
-      origin_iata: "text",
-      dest_iata: "text",
+      airport_iata: "text",
+      side: "text", // "dep" = flights leaving this airport, "arr" = flights flying to it
       carrier_code: "text",
       flights: "int",
       cancelled: "int",
@@ -263,7 +263,8 @@ export type DatasetResult =
  */
 export const SCHEMA_CONFIRMED = true;
 
-/** The 10 hub airports, used when lookup_airports.csv isn't connected yet. */
+/** The 10 hub airports (the ones with NOAA weather and runway data). Listed first in the
+ *  airport pickers, and used as the airport list when lookup_airports.csv isn't connected. */
 export const HUBS: { iata: string; city: string }[] = [
   { iata: "ATL", city: "Atlanta" },
   { iata: "BOS", city: "Boston" },
@@ -277,18 +278,34 @@ export const HUBS: { iata: string; city: string }[] = [
   { iata: "SFO", city: "San Francisco" },
 ];
 
-/** Airline names, used when lookup_airlines.csv isn't connected yet. */
+/** Airline names, used when lookup_airlines.csv isn't connected yet, or when it only has an
+ *  airline's code as its name (the database loaded Endeavor and Horizon as "9E" and "QX"). */
 export const AIRLINE_NAMES: Record<string, string> = {
+  "9E": "Endeavor Air",
   AA: "American",
   AS: "Alaska",
   B6: "JetBlue",
   DL: "Delta",
   F9: "Frontier",
+  G4: "Allegiant Air",
   MQ: "Envoy",
   NK: "Spirit",
   OH: "PSA",
   OO: "SkyWest",
+  QX: "Horizon Air",
   UA: "United",
   WN: "Southwest",
   YX: "Republic",
 };
+
+/** Airline code → display name: lookup_airlines.csv names (without "Inc." and the like),
+ *  falling back to AIRLINE_NAMES where the lookup has no real name. */
+export function airlineNames(lookupRows: Row[]): Record<string, string> {
+  const names: Record<string, string> = { ...AIRLINE_NAMES };
+  for (const r of lookupRows) {
+    const code = String(r.carrier_code ?? "");
+    const name = String(r.carrier_name ?? "").replace(/\s+(Inc\.|Co\.|Corp\.)$/, "").trim();
+    if (code && name && name !== code) names[code] = name;
+  }
+  return names;
+}

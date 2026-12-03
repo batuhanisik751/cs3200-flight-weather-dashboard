@@ -17,10 +17,21 @@ describe("headline labels under filters", () => {
       { origin_iata: "JFK", dest_iata: "ORD", avg_dep_delay_min: 19.8 },
     ];
     const v = variant("q1-modified");
-    expect(v.headline(rows, ctx, {})?.label).toBe("average departure delay on MIA → JFK, the worst interstate hub route");
+    expect(v.headline(rows, ctx, {})?.label).toBe("average departure delay on MIA → JFK, the worst interstate route");
     expect(v.headline(rows, ctx, { airport: "JFK" })?.label).toBe(
-      "average departure delay on MIA → JFK, the worst interstate hub route to or from JFK",
+      "average departure delay on MIA → JFK, the worst interstate route to or from JFK",
     );
+  });
+
+  it("Q1 ranks only busy routes when there are any, so a tiny route can't top the list", () => {
+    const rows = [
+      { origin_iata: "ASE", dest_iata: "DFW", avg_dep_delay_min: 90, total_flights: 12 },
+      { origin_iata: "SBN", dest_iata: "ORD", avg_dep_delay_min: 42.2, total_flights: 247 },
+      { origin_iata: "DTW", dest_iata: "ORD", avg_dep_delay_min: 37.7, total_flights: 407 },
+    ];
+    const v = variant("q1-modified");
+    expect(v.headline(rows, ctx, {})?.value).toBe("42.2 min");
+    expect(v.caption?.(rows)).toBe("Ranks the 2 of 3 interstate routes with at least 200 January flights (about 7 a day).");
   });
 
   it("Q5 (Ray's delay causes) drops 'the most of any airline' when one airline is selected", () => {

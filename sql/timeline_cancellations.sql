@@ -1,7 +1,7 @@
 -- Dashboard: January timeline of cancellations
 -- One row per day, departure airport and airline, split by BTS cancellation
 -- code (A = carrier, B = weather, C = national air system, D = security).
--- Database: cs3200_aviation (hub-to-hub flights only).
+-- Database: cs3200_aviation (every January 2026 flight).
 -- Export the result grid as data/timeline_cancellations.csv
 
 USE cs3200_aviation;
